@@ -22,11 +22,11 @@ T = {
 "Battery %@": ("Pil %@", "Batería %@"),
 "Battery %@, limit %@": ("Pil %@, limit %@", "Batería %@, límite %@"),
 "Battery bypassed": ("Pil kullanılmıyor", "Batería sin uso"),
-"BatteryHealth adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once.":
- ("BatteryHealth, limitinizi pilin donanım yazılımına yazan küçük bir arka plan servisi ekler; böylece Mac uyurken ya da bu uygulama kapalıyken de çalışır. Şifreniz bir kez sorulur.",
-  "BatteryHealth añade un pequeño servicio en segundo plano que escribe tu límite en el firmware de la batería, así sigue funcionando mientras el Mac duerme o la app está cerrada. Se te pedirá la contraseña una vez."),
-"BatteryHealth wants to remove charge control.": ("BatteryHealth şarj kontrolünü kaldırmak istiyor.", "BatteryHealth quiere eliminar el control de carga."),
-"BatteryHealth wants to set up charge control.": ("BatteryHealth şarj kontrolünü kurmak istiyor.", "BatteryHealth quiere configurar el control de carga."),
+"Battery Health adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once.":
+ ("Battery Health, limitinizi pilin donanım yazılımına yazan küçük bir arka plan servisi ekler; böylece Mac uyurken ya da bu uygulama kapalıyken de çalışır. Şifreniz bir kez sorulur.",
+  "Battery Health añade un pequeño servicio en segundo plano que escribe tu límite en el firmware de la batería, así sigue funcionando mientras el Mac duerme o la app está cerrada. Se te pedirá la contraseña una vez."),
+"Battery Health wants to remove charge control.": ("Battery Health şarj kontrolünü kaldırmak istiyor.", "Battery Health quiere eliminar el control de carga."),
+"Battery Health wants to set up charge control.": ("Battery Health şarj kontrolünü kurmak istiyor.", "Battery Health quiere configurar el control de carga."),
 "Calculating…": ("Hesaplanıyor…", "Calculando…"),
 "Cancelled": ("İptal edildi", "Cancelado"),
 "Capacity": ("Kapasite", "Capacidad"),
@@ -58,9 +58,9 @@ T = {
 "Holding at %@": ("%@ seviyesinde tutuluyor", "Manteniendo en %@"),
 "Holds at %@ on the charger": ("Şarjdayken %@ seviyesinde tutar", "Se mantiene en %@ con el cargador"),
 "Install Updates Automatically": ("Güncellemeleri Otomatik Yükle", "Instalar actualizaciones automáticamente"),
-"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let BatteryHealth hold the limit.":
- ("Yeniden şarj etmeden önce daha büyük bir düşüş bekler; bu yüzden pil şarjdayken limitinizin altında kalabilir. Pil → Şarj bölümünde %@ yapın, limiti BatteryHealth tutsun.",
-  "Espera a una bajada mayor antes de volver a cargar, así que la batería puede quedarse por debajo de tu límite con el cargador. Ponlo en %@ en Batería → Carga y deja que BatteryHealth mantenga el límite."),
+"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let Battery Health hold the limit.":
+ ("Yeniden şarj etmeden önce daha büyük bir düşüş bekler; bu yüzden pil şarjdayken limitinizin altında kalabilir. Pil → Şarj bölümünde %@ yapın, limiti Battery Health tutsun.",
+  "Espera a una bajada mayor antes de volver a cargar, así que la batería puede quedarse por debajo de tu límite con el cargador. Ponlo en %@ en Batería → Carga y deja que Battery Health mantenga el límite."),
 "Limit %@ armed": ("%@ limiti hazır", "Límite de %@ activo"),
 "Login item: %@": ("Giriş öğesi: %@", "Ítem de inicio: %@"),
 "MagSafe LED Shows Limit": ("MagSafe Işığı Limiti Göstersin", "El LED de MagSafe indica el límite"),

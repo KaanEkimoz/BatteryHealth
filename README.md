@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="BatteryHealth icon">
+  <img src="docs/icon.png" width="128" alt="Battery Health icon">
 </p>
 
-<h1 align="center">BatteryHealth</h1>
+<h1 align="center">Battery Health</h1>
 
 <p align="center">Keeps your MacBook's battery at 80% (or any limit you pick) instead of 100%.</p>
 
 ## Install
 
-**[Download BatteryHealth.dmg](https://github.com/KaanEkimoz/BatteryHealth/releases/latest/download/BatteryHealth.dmg)** · Apple silicon Mac, macOS 14+
+**[Download Battery Health](https://github.com/KaanEkimoz/BatteryHealth/releases/latest/download/BatteryHealth.dmg)** · Apple silicon Mac, macOS 14+
 
-Open the DMG, drag BatteryHealth to Applications, open it, then click the leaf in the menu bar → **Set Up…**
+Open the DMG, drag Battery Health to Applications, open it, then click the leaf in the menu bar → **Set Up…**
 
 Also set macOS's own limit to 100% (System Settings → Battery → Charging) so the two don't fight.
 
 <p align="center">
-  <img src="docs/panel.png" width="316" alt="BatteryHealth panel, light appearance">
+  <img src="docs/panel.png" width="316" alt="Battery Health panel, light appearance">
   &nbsp;&nbsp;
-  <img src="docs/panel-dark.png" width="316" alt="BatteryHealth panel, dark appearance">
+  <img src="docs/panel-dark.png" width="316" alt="Battery Health panel, dark appearance">
 </p>
 
 ## Features
@@ -38,7 +38,7 @@ To uninstall: ⚙ Settings → **Remove Charge Control…**, then delete the app
 ## How it works
 
 Apple changes the battery's control keys with firmware updates, which is why older charge limiters stopped working.
-On current Apple silicon firmware BatteryHealth uses the battery's own charge range (`bfF0` / `bfD0` / `bfE0`), so the
+On current Apple silicon firmware Battery Health uses the battery's own charge range (`bfF0` / `bfD0` / `bfE0`), so the
 firmware enforces the limit itself. Older Macs fall back to switching charging on and off (`CHTE`, `CH0B` / `CH0C`).
 
 A small root service (`/Library/PrivilegedHelperTools/com.kaanusta.batteryhealth.daemon`) is the only part that
@@ -57,11 +57,11 @@ scripts/make-dmg.sh                  # build, sign and notarize the DMG
 The service binary is also a CLI:
 
 ```bash
-B=/Applications/BatteryHealth.app/Contents/Resources/batteryhealthd
-$B status        # battery, power flow, limiter state
-$B set 80        # hold at 80%
-$B heat 38       # pause charging above 38 °C
-sudo $B reset    # turn the limit off, back to stock macOS charging
+B="/Applications/Battery Health.app/Contents/Resources/batteryhealthd"
+"$B" status        # battery, power flow, limiter state
+"$B" set 80        # hold at 80%
+"$B" heat 38       # pause charging above 38 °C
+sudo "$B" reset    # turn the limit off, back to stock macOS charging
 ```
 
 Logs: `/var/log/batteryhealthd.log` · Settings: `/Library/Application Support/BatteryHealth/config.json`

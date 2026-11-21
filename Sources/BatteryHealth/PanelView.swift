@@ -70,7 +70,7 @@ struct PanelView: View {
             hero
             if !model.installed {
                 InstallModule(busy: model.busy, title: L("Set up charge limiting"),
-                              detail: L("BatteryHealth adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once."),
+                              detail: L("Battery Health adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once."),
                               button: L("Set Up…")) { model.installDaemon() }
             } else if model.daemon == nil {
                 InstallModule(busy: model.busy, title: L("Charge control isn’t responding"),
@@ -399,7 +399,7 @@ struct PanelView: View {
                 Label(L("macOS’s own \(pct(limit)) limit is also on"), systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.orange)
-                Text(L("It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to \(pct(100)) in Battery → Charging and let BatteryHealth hold the limit."))
+                Text(L("It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to \(pct(100)) in Battery → Charging and let Battery Health hold the limit."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

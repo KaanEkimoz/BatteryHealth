@@ -12,10 +12,10 @@
 "Battery" = "Pil";
 "Battery %@" = "Pil %@";
 "Battery %@, limit %@" = "Pil %@, limit %@";
+"Battery Health adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once." = "Battery Health, limitinizi pilin donanım yazılımına yazan küçük bir arka plan servisi ekler; böylece Mac uyurken ya da bu uygulama kapalıyken de çalışır. Şifreniz bir kez sorulur.";
+"Battery Health wants to remove charge control." = "Battery Health şarj kontrolünü kaldırmak istiyor.";
+"Battery Health wants to set up charge control." = "Battery Health şarj kontrolünü kurmak istiyor.";
 "Battery bypassed" = "Pil kullanılmıyor";
-"BatteryHealth adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once." = "BatteryHealth, limitinizi pilin donanım yazılımına yazan küçük bir arka plan servisi ekler; böylece Mac uyurken ya da bu uygulama kapalıyken de çalışır. Şifreniz bir kez sorulur.";
-"BatteryHealth wants to remove charge control." = "BatteryHealth şarj kontrolünü kaldırmak istiyor.";
-"BatteryHealth wants to set up charge control." = "BatteryHealth şarj kontrolünü kurmak istiyor.";
 "Calculating…" = "Hesaplanıyor…";
 "Cancelled" = "İptal edildi";
 "Capacity" = "Kapasite";
@@ -47,7 +47,7 @@
 "Holding at %@" = "%@ seviyesinde tutuluyor";
 "Holds at %@ on the charger" = "Şarjdayken %@ seviyesinde tutar";
 "Install Updates Automatically" = "Güncellemeleri Otomatik Yükle";
-"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let BatteryHealth hold the limit." = "Yeniden şarj etmeden önce daha büyük bir düşüş bekler; bu yüzden pil şarjdayken limitinizin altında kalabilir. Pil → Şarj bölümünde %@ yapın, limiti BatteryHealth tutsun.";
+"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let Battery Health hold the limit." = "Yeniden şarj etmeden önce daha büyük bir düşüş bekler; bu yüzden pil şarjdayken limitinizin altında kalabilir. Pil → Şarj bölümünde %@ yapın, limiti Battery Health tutsun.";
 "Limit %@ armed" = "%@ limiti hazır";
 "Login item: %@" = "Giriş öğesi: %@";
 "MagSafe LED Shows Limit" = "MagSafe Işığı Limiti Göstersin";

@@ -9,11 +9,11 @@ DMG="build/BatteryHealth-$VERSION.dmg"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-ditto build/app.noindex/BatteryHealth.app "$STAGE/BatteryHealth.app"
+ditto "build/app.noindex/Battery Health.app" "$STAGE/Battery Health.app"
 ln -s /Applications "$STAGE/Applications"
 
 rm -f "$DMG"
-hdiutil create -quiet -volname "BatteryHealth" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil create -quiet -volname "Battery Health" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 
 # Sign and notarize when a Developer ID certificate and a notarytool profile exist.
 # One-time setup: xcrun notarytool store-credentials BatteryHealth
@@ -40,14 +40,14 @@ BUILD="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' Resources/Info.plist
 MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' Resources/Info.plist)"
 SPARKLE_BIN="$(swift build -c release --arch arm64 --show-bin-path)/../../artifacts/sparkle/Sparkle/bin"
 SIG="$("$SPARKLE_BIN/sign_update" --account BatteryHealth build/BatteryHealth.dmg)"
-NOTES="${RELEASE_NOTES:-BatteryHealth $VERSION}"
+NOTES="${RELEASE_NOTES:-Battery Health $VERSION}"
 cat > build/appcast.xml <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>BatteryHealth</title>
+    <title>Battery Health</title>
     <item>
-      <title>BatteryHealth $VERSION</title>
+      <title>Battery Health $VERSION</title>
       <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>

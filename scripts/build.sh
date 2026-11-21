@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/app.noindex/BatteryHealth.app (menu bar app with the daemon embedded).
+# Builds "build/app.noindex/Battery Health.app" (menu bar app with the daemon embedded).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -8,7 +8,7 @@ swift build -c "$CONFIG" --arch arm64
 BIN="$(swift build -c "$CONFIG" --arch arm64 --show-bin-path)"
 
 # .noindex keeps Spotlight and Launchpad from listing a second copy.
-APP=build/app.noindex/BatteryHealth.app
+APP="build/app.noindex/Battery Health.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
@@ -43,8 +43,9 @@ echo "Built $APP"
 # `scripts/build.sh release --install` also copies the app into /Applications.
 if [[ "${2:-}" == "--install" ]]; then
     pkill -x BatteryHealth 2>/dev/null || true
-    rm -rf /Applications/BatteryHealth.app
-    ditto "$APP" /Applications/BatteryHealth.app
-    echo "Installed /Applications/BatteryHealth.app"
-    open /Applications/BatteryHealth.app
+    # Versions before 1.3 were installed as BatteryHealth.app.
+    rm -rf /Applications/BatteryHealth.app "/Applications/Battery Health.app"
+    ditto "$APP" "/Applications/Battery Health.app"
+    echo "Installed /Applications/Battery Health.app"
+    open "/Applications/Battery Health.app"
 fi

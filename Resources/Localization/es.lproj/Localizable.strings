@@ -12,10 +12,10 @@
 "Battery" = "Batería";
 "Battery %@" = "Batería %@";
 "Battery %@, limit %@" = "Batería %@, límite %@";
+"Battery Health adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once." = "Battery Health añade un pequeño servicio en segundo plano que escribe tu límite en el firmware de la batería, así sigue funcionando mientras el Mac duerme o la app está cerrada. Se te pedirá la contraseña una vez.";
+"Battery Health wants to remove charge control." = "Battery Health quiere eliminar el control de carga.";
+"Battery Health wants to set up charge control." = "Battery Health quiere configurar el control de carga.";
 "Battery bypassed" = "Batería sin uso";
-"BatteryHealth adds a small background service that writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. You’ll be asked for your password once." = "BatteryHealth añade un pequeño servicio en segundo plano que escribe tu límite en el firmware de la batería, así sigue funcionando mientras el Mac duerme o la app está cerrada. Se te pedirá la contraseña una vez.";
-"BatteryHealth wants to remove charge control." = "BatteryHealth quiere eliminar el control de carga.";
-"BatteryHealth wants to set up charge control." = "BatteryHealth quiere configurar el control de carga.";
 "Calculating…" = "Calculando…";
 "Cancelled" = "Cancelado";
 "Capacity" = "Capacidad";
@@ -47,7 +47,7 @@
 "Holding at %@" = "Manteniendo en %@";
 "Holds at %@ on the charger" = "Se mantiene en %@ con el cargador";
 "Install Updates Automatically" = "Instalar actualizaciones automáticamente";
-"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let BatteryHealth hold the limit." = "Espera a una bajada mayor antes de volver a cargar, así que la batería puede quedarse por debajo de tu límite con el cargador. Ponlo en %@ en Batería → Carga y deja que BatteryHealth mantenga el límite.";
+"It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let Battery Health hold the limit." = "Espera a una bajada mayor antes de volver a cargar, así que la batería puede quedarse por debajo de tu límite con el cargador. Ponlo en %@ en Batería → Carga y deja que Battery Health mantenga el límite.";
 "Limit %@ armed" = "Límite de %@ activo";
 "Login item: %@" = "Ítem de inicio: %@";
 "MagSafe LED Shows Limit" = "El LED de MagSafe indica el límite";

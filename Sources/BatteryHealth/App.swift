@@ -115,6 +115,6 @@ struct MenuBarLabel: View {
     /// is white on a dark bar and follows highlight like the system icons.
     var body: some View {
         Image(systemName: "leaf.fill")
-            .accessibilityLabel("BatteryHealth")
+            .accessibilityLabel("Battery Health")
     }
 }

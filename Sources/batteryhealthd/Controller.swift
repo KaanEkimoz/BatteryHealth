@@ -267,7 +267,7 @@ final class Controller {
         if on && sleepAssertion == 0 {
             IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
                                         IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                        "BatteryHealth discharging to limit" as CFString, &sleepAssertion)
+                                        "Battery Health discharging to limit" as CFString, &sleepAssertion)
         } else if !on && sleepAssertion != 0 {
             IOPMAssertionRelease(sleepAssertion)
             sleepAssertion = 0

@@ -85,7 +85,7 @@ struct SettingsView: View {
             }
 
             HStack {
-                Text("BatteryHealth \(version)")
+                Text("Battery Health \(version)")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
