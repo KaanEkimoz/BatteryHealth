@@ -10,7 +10,7 @@ public enum BatteryHealthIDs {
     public static let logPath = "/var/log/batteryhealthd.log"
     /// Bumped whenever the daemon's behaviour or protocol changes, so the app
     /// can offer to reinstall it.
-    public static let daemonVersion = 2
+    public static let daemonVersion = 3
 }
 
 public struct ChargeConfig: Codable, Equatable {

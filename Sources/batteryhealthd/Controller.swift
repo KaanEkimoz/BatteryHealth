@@ -189,9 +189,11 @@ final class Controller {
         let led: ChargeControl.LED
         if !config.controlMagSafeLED || !config.limitEnabled || !b.externalConnected || config.topUpToFull {
             led = .system
-        } else if discharging || b.isCharging || b.amperageA < -0.3 {
+        } else if discharging || b.isCharging || (b.amperageA < -0.3 && b.percent > config.upperLimit) {
             // Charging, our forced discharge, or the firmware running the Mac
-            // from the battery while it settles down to the limit.
+            // from the battery while it settles down to the limit. A drain at
+            // the limit only means the Mac briefly needs more than the charger
+            // gives, so the light stays green.
             led = .orange
         } else {
             led = .green
