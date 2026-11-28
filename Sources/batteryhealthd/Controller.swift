@@ -140,8 +140,12 @@ final class Controller {
     /// 1. While charging, the moment macOS displays the limit, freeze the range
     ///    at the current gauge value so the charge stops right there.
     /// 2. While resting on the charger, if the display has sat off the limit
-    ///    for 15 minutes, nudge the gauge target one point. The display lags the
-    ///    gauge by minutes, so it is never corrected while power is flowing.
+    ///    for 10 minutes, correct the gauge target. The display lags the gauge
+    ///    by minutes, so it is never corrected while power is flowing.
+    ///    At rest the display settles at the gauge value or one above it, so a
+    ///    display below the limit jumps the target straight to limit-1 (then
+    ///    to the limit if that is still short). Above the limit it steps down
+    ///    one point at a time.
     /// The target always stays within limit-4 … limit.
     private func steerHoldGauge(_ b: BatterySnapshot) -> Int {
         let limit = config.upperLimit
@@ -171,8 +175,9 @@ final class Controller {
             offTargetDirection = direction
             return target
         }
-        if Date().timeIntervalSince(offTargetSince!) >= 15 * 60 {
-            let next = min(limit, max(floor, target + direction))
+        if Date().timeIntervalSince(offTargetSince!) >= 10 * 60 {
+            let step = direction > 0 ? max(target + 1, limit - 1) : target - 1
+            let next = min(limit, max(floor, step))
             if next != target {
                 log("display steady at \(b.percent)% (gauge \(gauge)%) – gauge target \(target) → \(next)")
                 target = next
