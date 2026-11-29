@@ -62,7 +62,8 @@ struct PanelView: View {
         .clipped()
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.config)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.battery?.percent)
-        .onAppear { model.refresh() }
+        .onAppear { model.panelVisible = true }
+        .onDisappear { model.panelVisible = false }
     }
 
     private var mainPage: some View {

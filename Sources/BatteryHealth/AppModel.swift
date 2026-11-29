@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import ServiceManagement
+import IOKit.ps
 import BatteryKit
 
 @MainActor
@@ -10,6 +11,7 @@ final class AppModel: ObservableObject {
     /// macOS's own charge limit, when it's on (it conflicts with ours).
     @Published var macOSLimit: Int?
     private var macOSHealthReadAt = Date.distantPast
+    private var macOSLimitReadAt = Date.distantPast
     @Published var daemon: DaemonStatus?
     @Published var daemonError: String?
     @Published var config = ChargeConfig()
@@ -39,8 +41,43 @@ final class AppModel: ObservableObject {
             }
         }
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+        startTimer()
+        watchPowerSource()
+    }
+
+    /// Every 2 s while the panel is open so Power Flow feels live, every 10 s otherwise.
+    var panelVisible = false {
+        didSet {
+            guard panelVisible != oldValue else { return }
+            if panelVisible { refresh() }
+            startTimer()
+        }
+    }
+
+    private func startTimer() {
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: panelVisible ? 2 : 10, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
+        }
+    }
+
+    /// Plugging in or unplugging refreshes at once, then again over the next
+    /// few seconds while the power readings settle.
+    private func watchPowerSource() {
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        guard let source = IOPSNotificationCreateRunLoopSource({ context in
+            guard let context else { return }
+            let model = Unmanaged<AppModel>.fromOpaque(context).takeUnretainedValue()
+            MainActor.assumeIsolated { model.powerSourceChanged() }
+        }, context)?.takeRetainedValue() else { return }
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
+    }
+
+    private func powerSourceChanged() {
+        macOSLimitReadAt = .distantPast
+        refresh()
+        for delay in [1.0, 2.5, 5] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.refresh() }
         }
     }
 
@@ -61,7 +98,8 @@ final class AppModel: ObservableObject {
                 DispatchQueue.main.async { self.macOSHealth = h }
             }
         }
-        if battery?.externalConnected == true {
+        if battery?.externalConnected == true, Date().timeIntervalSince(macOSLimitReadAt) > 60 {
+            macOSLimitReadAt = Date()
             DispatchQueue.global(qos: .utility).async {
                 let l = MacOSChargeLimit.read()
                 DispatchQueue.main.async { self.macOSLimit = l }
