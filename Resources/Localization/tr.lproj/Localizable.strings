@@ -30,10 +30,13 @@
 "Charging Options" = "Şarj Seçenekleri";
 "Charging to %@" = "%@ seviyesine şarj ediliyor";
 "Check for Updates…" = "Güncellemeleri Denetle…";
+"Copied" = "Kopyalandı";
+"Copy Diagnostics" = "Tanılama Bilgisini Kopyala";
 "Cycles" = "Döngü";
 "Discharge" = "Boşalt";
 "Discharging to %@" = "%@ seviyesine boşaltılıyor";
 "Everything is on the panel" = "Hepsi panelde";
+"Feedback" = "Geri Bildirim";
 "General" = "Genel";
 "Good" = "İyi";
 "Green when held, orange when moving" = "Limitte yeşil, şarj olurken turuncu";
@@ -64,6 +67,7 @@
 "On battery" = "Pilde";
 "Open Battery Settings" = "Pil Ayarlarını Aç";
 "Open at Login" = "Girişte Aç";
+"Opens a new issue on GitHub with your app version, Mac model and charging status filled in. You can read and edit it before sending." = "GitHub'da uygulama sürümünüz, Mac modeliniz ve şarj durumunuz doldurulmuş yeni bir kayıt açar. Göndermeden önce okuyup düzenleyebilirsiniz.";
 "Pause charging while the battery is hot" = "Pil ısınınca şarjı duraklat";
 "Paused: battery is %@" = "Duraklatıldı: pil %@";
 "Power Flow" = "Güç Akışı";
@@ -72,6 +76,7 @@
 "Remove Charge Control…" = "Şarj Kontrolünü Kaldır…";
 "Repair Charge Control…" = "Şarj Kontrolünü Onar…";
 "Repair…" = "Onar…";
+"Report a Problem…" = "Sorun Bildir…";
 "Restart Reminder" = "Yeniden Başlatma Hatırlatıcısı";
 "Restart recommended" = "Yeniden başlatma önerilir";
 "Resume charging" = "Şarja yeniden başla";
@@ -83,6 +88,7 @@
 "Settling to limit on battery" = "Pilden limite iniliyor";
 "Stock macOS charging restored" = "macOS'un standart şarjına dönüldü";
 "Stops at %@, resumes below %@" = "%@ seviyesinde durur, %@ altında yeniden başlar";
+"Suggest a Feature…" = "Özellik Öner…";
 "System Settings" = "Sistem Ayarları";
 "Temperature" = "Sıcaklık";
 "The background service didn’t answer." = "Arka plan servisi yanıt vermedi.";

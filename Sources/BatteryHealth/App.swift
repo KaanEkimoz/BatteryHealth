@@ -10,6 +10,20 @@ struct BatteryHealthApp: App {
         MainActor.assumeIsolated { MenuBarKeeper.shared.start() }
         // Debug aid: `BatteryHealth --snapshot out.png` renders the panel and exits.
         let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--feedback-url"), i + 1 < args.count {
+            let kind: Feedback.Kind = args[i + 1] == "idea" ? .idea : .problem
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    let model = AppModel()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                        MainActor.assumeIsolated {
+                            Feedback.printURL(kind, model: model)
+                            exit(0)
+                        }
+                    }
+                }
+            }
+        }
         if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
             let path = args[i + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

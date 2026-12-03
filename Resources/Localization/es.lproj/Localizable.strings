@@ -30,10 +30,13 @@
 "Charging Options" = "Opciones de carga";
 "Charging to %@" = "Cargando hasta %@";
 "Check for Updates…" = "Buscar actualizaciones…";
+"Copied" = "Copiado";
+"Copy Diagnostics" = "Copiar diagnóstico";
 "Cycles" = "Ciclos";
 "Discharge" = "Descargar";
 "Discharging to %@" = "Descargando hasta %@";
 "Everything is on the panel" = "Todo está en el panel";
+"Feedback" = "Comentarios";
 "General" = "General";
 "Good" = "Buena";
 "Green when held, orange when moving" = "Verde en el límite, naranja al cargar";
@@ -64,6 +67,7 @@
 "On battery" = "Con batería";
 "Open Battery Settings" = "Abrir ajustes de batería";
 "Open at Login" = "Abrir al iniciar sesión";
+"Opens a new issue on GitHub with your app version, Mac model and charging status filled in. You can read and edit it before sending." = "Abre una nueva incidencia en GitHub con la versión de la app, el modelo de Mac y el estado de carga ya rellenados. Puedes leerla y editarla antes de enviarla.";
 "Pause charging while the battery is hot" = "Pausar la carga si la batería está caliente";
 "Paused: battery is %@" = "En pausa: batería a %@";
 "Power Flow" = "Flujo de energía";
@@ -72,6 +76,7 @@
 "Remove Charge Control…" = "Eliminar control de carga…";
 "Repair Charge Control…" = "Reparar control de carga…";
 "Repair…" = "Reparar…";
+"Report a Problem…" = "Informar de un problema…";
 "Restart Reminder" = "Recordatorio de reinicio";
 "Restart recommended" = "Reinicio recomendado";
 "Resume charging" = "Reanudar carga";
@@ -83,6 +88,7 @@
 "Settling to limit on battery" = "Bajando al límite con batería";
 "Stock macOS charging restored" = "Se restauró la carga estándar de macOS";
 "Stops at %@, resumes below %@" = "Se detiene en %@ y se reanuda por debajo de %@";
+"Suggest a Feature…" = "Sugerir una función…";
 "System Settings" = "Ajustes del Sistema";
 "Temperature" = "Temperatura";
 "The background service didn’t answer." = "El servicio en segundo plano no respondió.";

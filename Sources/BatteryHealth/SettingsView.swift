@@ -6,6 +6,7 @@ import BatteryKit
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var updater = Updater.shared
+    @State private var copiedDiagnostics = false
     let onBack: () -> Void
 
     var body: some View {
@@ -81,6 +82,19 @@ struct SettingsView: View {
                     ActionRow(title: L("Remove Charge Control…"), role: .destructive) { model.uninstallDaemon() }
                 } else {
                     ActionRow(title: L("Set Up Charge Control…")) { model.installDaemon() }
+                }
+            }
+
+            SettingsGroup(L("Feedback"),
+                          footer: L("Opens a new issue on GitHub with your app version, Mac model and charging status filled in. You can read and edit it before sending.")) {
+                ActionRow(title: L("Report a Problem…")) { Feedback.open(.problem, model: model) }
+                Divider().padding(.leading, 12)
+                ActionRow(title: L("Suggest a Feature…")) { Feedback.open(.idea, model: model) }
+                Divider().padding(.leading, 12)
+                ActionRow(title: copiedDiagnostics ? L("Copied") : L("Copy Diagnostics")) {
+                    Feedback.copyDiagnostics(model: model)
+                    copiedDiagnostics = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copiedDiagnostics = false }
                 }
             }
 
