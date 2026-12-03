@@ -34,6 +34,7 @@
 "Copy Diagnostics" = "Copiar diagnóstico";
 "Cycles" = "Ciclos";
 "Discharge" = "Descargar";
+"Discharge to %@" = "Descargar al %@";
 "Discharging to %@" = "Descargando hasta %@";
 "Everything is on the panel" = "Todo está en el panel";
 "Feedback" = "Comentarios";
@@ -64,6 +65,7 @@
 "Not set up" = "Sin configurar";
 "Not supported on this Mac" = "No compatible con este Mac";
 "Notify after %lld days on" = "Avisar tras %lld días encendido";
+"Off" = "Desactivado";
 "On battery" = "Con batería";
 "Open Battery Settings" = "Abrir ajustes de batería";
 "Open at Login" = "Abrir al iniciar sesión";
@@ -73,6 +75,7 @@
 "Power Flow" = "Flujo de energía";
 "Power adapter" = "Adaptador";
 "Quit" = "Salir";
+"Quit Battery Health" = "Salir de Battery Health";
 "Remove Charge Control…" = "Eliminar control de carga…";
 "Repair Charge Control…" = "Reparar control de carga…";
 "Repair…" = "Reparar…";
@@ -84,6 +87,7 @@
 "Set Up…" = "Configurar…";
 "Set up charge limiting" = "Configura el límite de carga";
 "Settings" = "Ajustes";
+"Settings…" = "Ajustes…";
 "Settling to %@" = "Bajando a %@";
 "Settling to limit on battery" = "Bajando al límite con batería";
 "Stock macOS charging restored" = "Se restauró la carga estándar de macOS";
@@ -94,6 +98,7 @@
 "The background service didn’t answer." = "El servicio en segundo plano no respondió.";
 "Time Left" = "Tiempo restante";
 "Top Up" = "Completar";
+"Top Up to %@ Once" = "Completar al %@ una vez";
 "Topped up to %@" = "Completada al %@";
 "Topping up to %@" = "Completando al %@";
 "Turn Off and Use macOS Charging" = "Desactivar y usar la carga de macOS";

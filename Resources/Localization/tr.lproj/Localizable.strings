@@ -34,6 +34,7 @@
 "Copy Diagnostics" = "Tanılama Bilgisini Kopyala";
 "Cycles" = "Döngü";
 "Discharge" = "Boşalt";
+"Discharge to %@" = "%@ Seviyesine Boşalt";
 "Discharging to %@" = "%@ seviyesine boşaltılıyor";
 "Everything is on the panel" = "Hepsi panelde";
 "Feedback" = "Geri Bildirim";
@@ -64,6 +65,7 @@
 "Not set up" = "Kurulmadı";
 "Not supported on this Mac" = "Bu Mac'te desteklenmiyor";
 "Notify after %lld days on" = "%lld gün açık kalınca bildir";
+"Off" = "Kapalı";
 "On battery" = "Pilde";
 "Open Battery Settings" = "Pil Ayarlarını Aç";
 "Open at Login" = "Girişte Aç";
@@ -73,6 +75,7 @@
 "Power Flow" = "Güç Akışı";
 "Power adapter" = "Adaptör";
 "Quit" = "Çık";
+"Quit Battery Health" = "Battery Health'ten Çık";
 "Remove Charge Control…" = "Şarj Kontrolünü Kaldır…";
 "Repair Charge Control…" = "Şarj Kontrolünü Onar…";
 "Repair…" = "Onar…";
@@ -84,6 +87,7 @@
 "Set Up…" = "Kur…";
 "Set up charge limiting" = "Şarj limitini kurun";
 "Settings" = "Ayarlar";
+"Settings…" = "Ayarlar…";
 "Settling to %@" = "%@ seviyesine iniliyor";
 "Settling to limit on battery" = "Pilden limite iniliyor";
 "Stock macOS charging restored" = "macOS'un standart şarjına dönüldü";
@@ -94,6 +98,7 @@
 "The background service didn’t answer." = "Arka plan servisi yanıt vermedi.";
 "Time Left" = "Kalan Süre";
 "Top Up" = "Doldur";
+"Top Up to %@ Once" = "Bir Kez %@ Doldur";
 "Topped up to %@" = "%@ seviyesine dolduruldu";
 "Topping up to %@" = "%@ seviyesine dolduruluyor";
 "Turn Off and Use macOS Charging" = "Kapat ve macOS Şarjını Kullan";

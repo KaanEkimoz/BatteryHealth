@@ -22,6 +22,8 @@ final class AppModel: ObservableObject {
     @Published var uptime = Uptime.read()
     private let restartReminder = RestartReminder()
     @Published var restartReminderEnabled: Bool
+    /// Set by the right-click menu's Settings… so the panel opens on that page.
+    @Published var pendingSettings = false
 
     private let client = DaemonClient()
     private var timer: Timer?

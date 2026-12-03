@@ -48,6 +48,11 @@ T = {
 "Opens a new issue on GitHub with your app version, Mac model and charging status filled in. You can read and edit it before sending.":
  ("GitHub'da uygulama sürümünüz, Mac modeliniz ve şarj durumunuz doldurulmuş yeni bir kayıt açar. Göndermeden önce okuyup düzenleyebilirsiniz.",
   "Abre una nueva incidencia en GitHub con la versión de la app, el modelo de Mac y el estado de carga ya rellenados. Puedes leerla y editarla antes de enviarla."),
+"Off": ("Kapalı", "Desactivado"),
+"Top Up to %@ Once": ("Bir Kez %@ Doldur", "Completar al %@ una vez"),
+"Discharge to %@": ("%@ Seviyesine Boşalt", "Descargar al %@"),
+"Settings…": ("Ayarlar…", "Ajustes…"),
+"Quit Battery Health": ("Battery Health'ten Çık", "Salir de Battery Health"),
 "Check for Updates…": ("Güncellemeleri Denetle…", "Buscar actualizaciones…"),
 "Cycles": ("Döngü", "Ciclos"),
 "Discharge": ("Boşalt", "Descargar"),

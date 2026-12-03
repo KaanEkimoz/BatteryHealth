@@ -46,6 +46,12 @@ struct PanelView: View {
         withAnimation(motion) { orderRaw = l.orderRaw }
     }
 
+    private func showPendingSettings() {
+        guard model.pendingSettings else { return }
+        model.pendingSettings = false
+        page = .settings
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             switch page {
@@ -62,7 +68,11 @@ struct PanelView: View {
         .clipped()
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.config)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.battery?.percent)
-        .onAppear { model.panelVisible = true }
+        .onAppear {
+            model.panelVisible = true
+            showPendingSettings()
+        }
+        .onChange(of: model.pendingSettings) { _ in showPendingSettings() }
         .onDisappear { model.panelVisible = false }
     }
 

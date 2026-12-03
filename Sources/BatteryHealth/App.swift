@@ -131,5 +131,6 @@ struct MenuBarLabel: View {
     var body: some View {
         Image(systemName: "leaf.fill")
             .accessibilityLabel("Battery Health")
+            .onAppear { StatusMenu.shared.attach(model) }
     }
 }
