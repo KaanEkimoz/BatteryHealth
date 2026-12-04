@@ -95,7 +95,9 @@ struct HoverRemovable: ViewModifier {
                             .font(.system(size: badgeSize * 0.5, weight: .bold))
                             .foregroundStyle(.primary)
                             .frame(width: badgeSize, height: badgeSize)
-                            .background(Circle().fill(.regularMaterial))
+                            // Solid, not a material: on macOS 27 a material inside the
+                            // panel's glass turns the whole panel see-through.
+                            .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
                             .overlay(Circle().strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
                             .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
                             .contentShape(Circle().inset(by: -4))

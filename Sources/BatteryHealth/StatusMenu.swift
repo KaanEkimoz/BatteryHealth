@@ -35,8 +35,14 @@ final class StatusMenu: NSObject {
     /// Opens the panel as if the icon had been clicked.
     private func openPanel() {
         guard let view = statusButton ?? statusBarContentView() else { return }
-        let control = (view as? NSControl) ?? view.subviews.compactMap { $0 as? NSControl }.first
-        control?.performClick(nil)
+        Self.firstButton(in: view)?.performClick(nil)
+    }
+
+    /// The status bar button; on macOS 27 it sits a level deeper than before.
+    static func firstButton(in view: NSView) -> NSButton? {
+        if let b = view as? NSButton { return b }
+        for s in view.subviews { if let b = firstButton(in: s) { return b } }
+        return nil
     }
 
     private func statusBarContentView() -> NSView? {
