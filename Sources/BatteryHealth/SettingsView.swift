@@ -12,13 +12,6 @@ struct SettingsView: View {
     let onBack: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
-        }
-    }
-
-    private var content: some View {
         VStack(alignment: .leading, spacing: Metrics.gap) {
             header
 

@@ -53,19 +53,17 @@ struct PanelView: View {
         ZStack(alignment: .top) {
             switch page {
             case .main:
-                ViewThatFits(in: .vertical) {
-                    mainPage
-                    ScrollView { mainPage }
-                }
+                PanelScroll { mainPage }
                     .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
             case .settings:
-                SettingsView(model: model, onBack: { withAnimation(motion) { page = .main } })
+                PanelScroll {
+                    SettingsView(model: model, onBack: { withAnimation(motion) { page = .main } })
+                }
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             }
         }
         .padding(12)
         .frame(width: Metrics.width)
-        .frame(maxHeight: (NSScreen.main?.visibleFrame.height ?? 800) - 44)
         .clipped()
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.config)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.battery?.percent)
@@ -556,6 +554,25 @@ struct PanelView: View {
 
     private func binding<T>(_ kp: WritableKeyPath<ChargeConfig, T>) -> Binding<T> {
         Binding(get: { model.config[keyPath: kp] }, set: { v in model.update { $0[keyPath: kp] = v } })
+    }
+}
+
+// MenuBarExtra proposes an unconstrained height when sizing its window. Set
+// the viewport from the content height so ScrollView reports a usable size.
+private struct PanelScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var contentHeight: CGFloat = 500
+
+    var body: some View {
+        let maxHeight = max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 68)
+        ScrollView {
+            content
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height.rounded(.up) }) { height in
+                    if height > 0 { contentHeight = height }
+                }
+        }
+        .frame(height: min(contentHeight, maxHeight))
     }
 }
 
