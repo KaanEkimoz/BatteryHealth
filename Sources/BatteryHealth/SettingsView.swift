@@ -7,9 +7,18 @@ struct SettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var updater = Updater.shared
     @State private var copiedDiagnostics = false
+    @AppStorage(PanelLayout.wideKey) private var wideRaw = ""
+    @State private var selectedCard: PanelItem = .discharge
     let onBack: () -> Void
 
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Metrics.gap) {
             header
 
@@ -66,6 +75,24 @@ struct SettingsView: View {
                 }
             }
 
+            SettingsGroup(L("Card Size")) {
+                Picker(L("Card"), selection: $selectedCard) {
+                    ForEach(PanelItem.allCases.filter(\.canResize), id: \.self) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                Divider().padding(.leading, 12)
+                Picker(L("Width"), selection: cardWidth) {
+                    Text(L("Small")).tag(false)
+                    Text(L("Large")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+            }
+
             SettingsGroup(L("Charge Control"),
                           footer: L("A small background service writes your limit to the battery firmware, so it keeps working while the Mac sleeps or this app is closed. Setting it up asks for your password once.")) {
                 HStack(spacing: 6) {
@@ -112,6 +139,17 @@ struct SettingsView: View {
             .padding(.horizontal, 4)
             .padding(.top, 2)
             .padding(.bottom, 6)
+        }
+    }
+
+    private var cardWidth: Binding<Bool> {
+        Binding {
+            PanelLayout(hiddenRaw: "", orderRaw: "", legacyOrderRaw: "", wideRaw: wideRaw)
+                .isWide(selectedCard)
+        } set: { wide in
+            var layout = PanelLayout(hiddenRaw: "", orderRaw: "", legacyOrderRaw: "", wideRaw: wideRaw)
+            layout.setWide(selectedCard, wide)
+            wideRaw = layout.wideRaw
         }
     }
 

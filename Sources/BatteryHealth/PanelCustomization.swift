@@ -2,16 +2,21 @@ import SwiftUI
 
 /// Parts of the panel people can hide. The charge limit itself always stays.
 enum PanelItem: String, CaseIterable {
-    case powerFlow, quickActions
+    case powerFlow, topUp, discharge, heatGuard
     case health, capacity, cycles, temperature, uptime, timeLeft
 
-    static let modules: [PanelItem] = [.powerFlow, .quickActions]
+    static let actions: [PanelItem] = [.topUp, .discharge, .heatGuard]
+    static let modules: [PanelItem] = [.powerFlow] + actions
+
+    var canResize: Bool { self != .powerFlow }
     static let stats: [PanelItem] = [.health, .capacity, .cycles, .temperature, .uptime, .timeLeft]
 
     var title: String {
         switch self {
         case .powerFlow: L("Power Flow")
-        case .quickActions: L("Actions")
+        case .topUp: L("Top Up")
+        case .discharge: L("Discharge")
+        case .heatGuard: L("Heat Guard")
         case .health: L("Health")
         case .capacity: L("Capacity")
         case .cycles: L("Cycles")
@@ -24,7 +29,9 @@ enum PanelItem: String, CaseIterable {
     var symbol: String {
         switch self {
         case .powerFlow: "bolt.horizontal"
-        case .quickActions: "circle.grid.3x3"
+        case .topUp: "bolt.fill"
+        case .discharge: "arrow.down.right"
+        case .heatGuard: "thermometer.medium"
         case .health: "heart"
         case .capacity: "battery.100percent"
         case .cycles: "arrow.triangle.2.circlepath"
@@ -35,22 +42,41 @@ enum PanelItem: String, CaseIterable {
     }
 }
 
-/// What's hidden and the order of the stats, kept in UserDefaults as
-/// comma-separated lists so the panel and Settings share one source.
+/// The panel’s hidden cards, order, and widths, persisted in UserDefaults.
 struct PanelLayout {
     static let hiddenKey = "hiddenPanelItems"
-    static let orderKey = "statOrder"
+    static let orderKey = "panelOrder"
+    static let legacyOrderKey = "statOrder"
+    static let wideKey = "widePanelItems"
 
     var hiddenRaw: String
     var orderRaw: String
+    var legacyOrderRaw = ""
+    var wideRaw = ""
 
-    var hidden: Set<PanelItem> { Set(Self.parse(hiddenRaw)) }
+    var hidden: Set<PanelItem> {
+        var items = Set(Self.parse(hiddenRaw))
+        if hiddenRaw.split(separator: ",").contains("quickActions") {
+            items.formUnion(PanelItem.actions)
+        }
+        return items
+    }
+
     func isHidden(_ item: PanelItem) -> Bool { hidden.contains(item) }
+    func isWide(_ item: PanelItem) -> Bool { !item.canResize || Self.parse(wideRaw).contains(item) }
 
-    /// Saved order first, then any stat the saved order doesn't know yet.
-    var statOrder: [PanelItem] {
-        let saved = Self.parse(orderRaw).filter { PanelItem.stats.contains($0) }
-        return saved + PanelItem.stats.filter { !saved.contains($0) }
+    mutating func setWide(_ item: PanelItem, _ wide: Bool) {
+        guard item.canResize else { return }
+        var items = Set(Self.parse(wideRaw))
+        if wide { items.insert(item) } else { items.remove(item) }
+        wideRaw = Self.serialize(items.sorted { $0.rawValue < $1.rawValue })
+    }
+
+    var order: [PanelItem] {
+        let defaults = PanelItem.modules + PanelItem.stats
+        let saved = orderRaw.isEmpty ? PanelItem.modules + Self.parse(legacyOrderRaw).filter { PanelItem.stats.contains($0) } : Self.parse(orderRaw)
+        var seen = Set<PanelItem>()
+        return (saved + defaults).filter { seen.insert($0).inserted }
     }
 
     mutating func setHidden(_ item: PanelItem, _ hide: Bool) {
@@ -61,12 +87,16 @@ struct PanelLayout {
 
     /// Moves `item` to where `target` is, shifting the rest along.
     mutating func move(_ item: PanelItem, to target: PanelItem) {
-        var order = statOrder
+        var order = self.order
         guard item != target, let from = order.firstIndex(of: item),
               let to = order.firstIndex(of: target) else { return }
         order.remove(at: from)
         order.insert(item, at: to)
-        orderRaw = order.map(\.rawValue).joined(separator: ",")
+        orderRaw = Self.serialize(order)
+    }
+
+    private static func serialize(_ items: [PanelItem]) -> String {
+        items.map(\.rawValue).joined(separator: ",")
     }
 
     private static func parse(_ raw: String) -> [PanelItem] {

@@ -107,7 +107,7 @@ struct BatteryHealthApp: App {
             event(.leftMouseUp, to)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 snap("-after")
-                print("statOrder:", UserDefaults.standard.string(forKey: PanelLayout.orderKey) ?? "(default)")
+                print("panelOrder:", UserDefaults.standard.string(forKey: PanelLayout.orderKey) ?? "(default)")
                 exit(0)
             }
         }

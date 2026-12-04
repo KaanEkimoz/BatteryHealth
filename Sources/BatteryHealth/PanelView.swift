@@ -19,17 +19,14 @@ struct PanelView: View {
     @AppStorage(PanelLayout.hiddenKey) private var hiddenRaw = ""
     @AppStorage(PanelLayout.orderKey) private var orderRaw = ""
     @State var page: Page = .main
-    @State private var dragging: PanelItem?
-    /// Stat tiles are all the same size in a 2-column grid, so a tile's slot
-    /// is computed from its index rather than measured mid-drag (a measured
-    /// frame would include the drag offset itself).
-    @State private var tileSize = CGSize(width: (Metrics.width - 24 - Metrics.gap) / 2, height: 74)
-    @State private var dragStartSlot = 0
-    @State private var dragTranslation: CGSize = .zero
+    @AppStorage(PanelLayout.legacyOrderKey) private var legacyOrderRaw = ""
+    @AppStorage(PanelLayout.wideKey) private var wideRaw = ""
+    @GestureState private var drag: CardDrag? = nil
+    @State private var measuredHeights: [PanelItem: CGFloat] = [:]
 
     enum Page { case main, settings }
 
-    private var layout: PanelLayout { PanelLayout(hiddenRaw: hiddenRaw, orderRaw: orderRaw) }
+    private var layout: PanelLayout { PanelLayout(hiddenRaw: hiddenRaw, orderRaw: orderRaw, legacyOrderRaw: legacyOrderRaw, wideRaw: wideRaw) }
     private var motion: Animation { reduceMotion ? .easeInOut(duration: 0.15) : calm }
 
     private func shows(_ item: PanelItem) -> Bool { !layout.isHidden(item) }
@@ -56,7 +53,10 @@ struct PanelView: View {
         ZStack(alignment: .top) {
             switch page {
             case .main:
-                mainPage
+                ViewThatFits(in: .vertical) {
+                    mainPage
+                    ScrollView { mainPage }
+                }
                     .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
             case .settings:
                 SettingsView(model: model, onBack: { withAnimation(motion) { page = .main } })
@@ -65,6 +65,7 @@ struct PanelView: View {
         }
         .padding(12)
         .frame(width: Metrics.width)
+        .frame(maxHeight: (NSScreen.main?.visibleFrame.height ?? 800) - 44)
         .clipped()
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.config)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.battery?.percent)
@@ -95,16 +96,12 @@ struct PanelView: View {
                 }
                 if let l = model.macOSLimit, model.config.limitEnabled, !model.macOSManaged { macOSLimitWarning(l) }
                 if model.macOSManaged { managedLimitModule } else { limitModule }
-                if shows(.powerFlow), let b = model.battery {
-                    PowerFlowModule(battery: b)
-                        .hoverRemovable(.powerFlow) { setHidden(.powerFlow, true) }
-                }
-                if shows(.quickActions) {
-                    quickActions
-                        .hoverRemovable(.quickActions) { setHidden(.quickActions, true) }
-                }
             }
-            if PanelItem.stats.contains(where: shows) { healthModule }
+            if model.battery != nil || (model.installed && model.daemon != nil) {
+                cards
+            } else if PanelItem.stats.contains(where: shows) {
+                Module { Text(L("No battery found")).foregroundStyle(.secondary) }
+            }
             if let msg = model.message { messageRow(msg) }
             footer
         }
@@ -270,33 +267,34 @@ struct PanelView: View {
 
     // MARK: Quick actions
 
-    private var quickActions: some View {
+    @ViewBuilder
+    private func quickAction(_ item: PanelItem) -> some View {
         let b = model.battery
         let onAC = b?.externalConnected == true
-        let managed = model.macOSManaged
         let limit = model.effectiveLimit
-        return Module {
-            HStack(alignment: .top, spacing: 0) {
-                if !managed {
-                    QuickToggle(symbol: "bolt.fill", title: L("Top Up"), subtitle: onAC ? L("to \(pct(100)) once") : L("plug in first"),
-                                isOn: model.config.topUpToFull, tint: .green,
-                                enabled: onAC && limit != nil) {
-                        model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
-                    }
+        Module {
+            switch item {
+            case .topUp:
+                QuickToggle(symbol: "bolt.fill", title: L("Top Up"), subtitle: onAC ? L("to \(pct(100)) once") : L("plug in first"),
+                            isOn: model.config.topUpToFull, tint: .green,
+                            enabled: onAC && limit != nil) {
+                    model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
                 }
+            case .discharge:
                 QuickToggle(symbol: "arrow.down.right", title: L("Discharge"),
                             subtitle: !onAC ? L("plug in first") : limit.map { L("to \(pct($0))") } ?? L("no limit set"),
                             isOn: model.config.dischargeToLimit, tint: .blue,
                             enabled: onAC && limit != nil && (b?.percent ?? 0) > (limit ?? 100) && model.daemon?.adapterKey != nil) {
                     model.update { $0.dischargeToLimit.toggle(); if $0.dischargeToLimit { $0.topUpToFull = false } }
                 }
-                if !managed {
-                    QuickToggle(symbol: "thermometer.medium", title: L("Heat Guard"),
-                                subtitle: model.daemon?.heatHold == true ? L("pausing now") : L("above \(Int(model.config.heatLimitC))°C"),
-                                isOn: model.config.heatProtection, tint: .orange, enabled: true) {
-                        model.update { $0.heatProtection.toggle() }
-                    }
+            case .heatGuard:
+                QuickToggle(symbol: "thermometer.medium", title: L("Heat Guard"),
+                            subtitle: model.daemon?.heatHold == true ? L("pausing now") : L("above \(Int(model.config.heatLimitC))°C"),
+                            isOn: model.config.heatProtection, tint: .orange, enabled: true) {
+                    model.update { $0.heatProtection.toggle() }
                 }
+            default:
+                EmptyView()
             }
         }
     }
@@ -355,101 +353,127 @@ struct PanelView: View {
         }
         let t = timeLeft(b)
         all.append(StatItem(item: .timeLeft, value: t.value, detail: t.detail))
-        let order = layout.statOrder
-        return all.filter { shows($0.item) }
-            .sorted { order.firstIndex(of: $0.item)! < order.firstIndex(of: $1.item)! }
+        return all
     }
 
-    /// Each stat is its own small tile, two per row, like Control Center modules.
-    /// Tiles are placed by slot in one layer so a reorder slides them, across
-    /// rows too, instead of popping.
+    private struct CardDrag {
+        let item: PanelItem
+        let translation: CGSize
+        let location: CGPoint
+    }
+
+    private struct CardSlot {
+        let item: PanelItem
+        let frame: CGRect
+    }
+
+    private func cardSlots(_ items: [PanelItem]) -> [CardSlot] {
+        let width = Metrics.width - 24
+        let half = (width - Metrics.gap) / 2
+        var slots: [CardSlot] = []
+        var y: CGFloat = 0
+        var leftHeight: CGFloat?
+        for item in items {
+            let wide = layout.isWide(item)
+            let height = measuredHeights[item] ?? (item == .powerFlow ? 120 : PanelItem.actions.contains(item) ? 96 : 74)
+            if wide, let left = leftHeight {
+                y += left + Metrics.gap
+                leftHeight = nil
+            }
+            let x = leftHeight == nil ? 0 : half + Metrics.gap
+            slots.append(CardSlot(item: item, frame: CGRect(x: x, y: y, width: wide ? width : half, height: height)))
+            if wide {
+                y += height + Metrics.gap
+            } else if let left = leftHeight {
+                y += max(left, height) + Metrics.gap
+                leftHeight = nil
+            } else {
+                leftHeight = height
+            }
+        }
+        return slots
+    }
+
     @ViewBuilder
-    private var healthModule: some View {
-        if let b = model.battery {
-            let items = statItems(b)
-            let rows = (items.count + 1) / 2
+    private var cards: some View {
+        let battery = model.battery
+        let stats = battery.map(statItems) ?? []
+        let availableStats = Set(stats.map(\.item))
+        let availableActions: [PanelItem] = model.installed && model.daemon != nil
+            ? (model.macOSManaged ? [.discharge] : PanelItem.actions) : []
+        let items = layout.order.filter { item in
+            shows(item) && (availableStats.contains(item) || availableActions.contains(item)
+                || (item == .powerFlow && battery != nil && model.installed && model.daemon != nil))
+        }
+        let slots = cardSlots(items)
+        if !slots.isEmpty {
             ZStack(alignment: .topLeading) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, s in
-                    statTile(s, index: index, items: items)
-                        .frame(width: tileSize.width, height: tileSize.height)
-                        .offset(x: slotOrigin(index).x, y: slotOrigin(index).y)
+                ForEach(slots, id: \.item) { slot in
+                    card(slot, slots: slots, stats: stats, battery: battery)
                 }
             }
-            .frame(width: Metrics.width - 24,
-                   height: CGFloat(rows) * tileSize.height + CGFloat(max(0, rows - 1)) * Metrics.gap,
-                   alignment: .topLeading)
-            .coordinateSpace(name: "stats")
-            .background(alignment: .topLeading) {
-                // Measures one tile's natural height; width is half the panel.
-                Module { Stat(label: "X", value: "0", detail: "x") }
-                    .frame(width: (Metrics.width - 24 - Metrics.gap) / 2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .hidden()
-                    .background(GeometryReader { geo in
-                        Color.clear
-                            .onAppear { tileSize = geo.size }
-                            .onChange(of: geo.size) { tileSize = $0 }
-                    })
-            }
+            .frame(width: Metrics.width - 24, height: slots.map(\.frame.maxY).max() ?? 0, alignment: .topLeading)
+            .coordinateSpace(name: "panelCards")
+            .onPreferenceChange(CardHeightKey.self) { measuredHeights = $0 }
+        }
+    }
+
+    @ViewBuilder
+    private func cardContent(_ item: PanelItem, stats: [StatItem], battery: BatterySnapshot?) -> some View {
+        if item == .powerFlow, let battery {
+            PowerFlowModule(battery: battery)
+        } else if let stat = stats.first(where: { $0.item == item }) {
+            Module { Stat(label: item.title, value: stat.value, detail: stat.detail) }
         } else {
-            Module { Text(L("No battery found")).foregroundStyle(.secondary) }
+            quickAction(item)
         }
     }
 
-    private func slotOrigin(_ index: Int) -> CGPoint {
-        CGPoint(x: CGFloat(index % 2) * (tileSize.width + Metrics.gap),
-                y: CGFloat(index / 2) * (tileSize.height + Metrics.gap))
-    }
-
-    private func slot(at p: CGPoint, count: Int) -> Int? {
-        guard tileSize.width > 0, tileSize.height > 0, p.y >= 0 else { return nil }
-        let col = p.x < tileSize.width + Metrics.gap / 2 ? 0 : 1
-        let row = Int(p.y / (tileSize.height + Metrics.gap))
-        let i = row * 2 + col
-        return i < count ? i : nil
-    }
-
-    /// The dragged tile follows the pointer 1:1 from wherever it was grabbed;
-    /// the tile under the pointer gives up its slot and the rest slide over.
-    private func dragOffset(index: Int) -> CGSize {
-        let start = slotOrigin(dragStartSlot), now = slotOrigin(index)
-        return CGSize(width: start.x + dragTranslation.width - now.x,
-                      height: start.y + dragTranslation.height - now.y)
-    }
-
-    private func statTile(_ s: StatItem, index: Int, items: [StatItem]) -> some View {
-        let isDragged = dragging == s.item
-        return Module {
-            Stat(label: s.item.title, value: s.value, detail: s.detail)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: Metrics.module, style: .continuous))
-        .hoverRemovable(s.item, badgeSize: 16) { setHidden(s.item, true) }
-        .scaleEffect(isDragged ? 1.04 : 1)
-        .shadow(color: .black.opacity(isDragged ? 0.22 : 0), radius: isDragged ? 10 : 0, y: isDragged ? 4 : 0)
-        .offset(isDragged ? dragOffset(index: index) : .zero)
-        .zIndex(isDragged ? 1 : 0)
-        .gesture(
-            DragGesture(minimumDistance: 3, coordinateSpace: .named("stats"))
-                .onChanged { g in
-                    if dragging == nil {
-                        dragStartSlot = index
-                        withAnimation(.spring(response: 0.2, dampingFraction: 1)) { dragging = s.item }
+    private func card(_ slot: CardSlot, slots: [CardSlot], stats: [StatItem], battery: BatterySnapshot?) -> some View {
+        let item = slot.item
+        let translation = drag?.item == item ? drag?.translation ?? .zero : .zero
+        let isDragged = drag?.item == item
+        let index = slots.firstIndex { $0.item == item } ?? 0
+        let isDropTarget = drag.map { $0.item != item && slot.frame.contains($0.location) } ?? false
+        return cardContent(item, stats: stats, battery: battery)
+            .frame(width: slot.frame.width)
+            .fixedSize(horizontal: false, vertical: true)
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: CardHeightKey.self, value: [item: geometry.size.height])
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Metrics.module))
+            .hoverRemovable(item, badgeSize: 16) { setHidden(item, true) }
+            .overlay {
+                if isDropTarget {
+                    RoundedRectangle(cornerRadius: Metrics.module)
+                        .strokeBorder(Color.accentColor, lineWidth: 1.5)
+                        .allowsHitTesting(false)
+                }
+            }
+            .shadow(color: .black.opacity(isDragged ? 0.22 : 0), radius: isDragged ? 10 : 0, y: 4)
+            .offset(x: slot.frame.minX + translation.width, y: slot.frame.minY + translation.height)
+            .zIndex(isDragged ? 1 : 0)
+            .gesture(
+                DragGesture(minimumDistance: 5, coordinateSpace: .named("panelCards"))
+                    .updating($drag) { value, state, transaction in
+                        transaction.animation = nil
+                        state = CardDrag(item: item, translation: value.translation, location: value.location)
                     }
-                    dragTranslation = g.translation
-                    if let t = slot(at: g.location, count: items.count), t != index {
-                        move(s.item, to: items[t].item)
+                    .onEnded { value in
+                        guard let target = slots.first(where: { $0.frame.contains(value.location) }),
+                              item != target.item else { return }
+                        move(item, to: target.item)
                         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
                     }
-                }
-                .onEnded { _ in
-                    withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.85)) {
-                        dragging = nil
-                        dragTranslation = .zero
-                    }
-                }
-        )
-        .accessibilityAction(named: L("Move Earlier")) { if index > 0 { move(s.item, to: items[index - 1].item) } }
-        .accessibilityAction(named: L("Move Later")) { if index + 1 < items.count { move(s.item, to: items[index + 1].item) } }
+            )
+            .accessibilityAction(named: L("Move Earlier")) {
+                if index > 0 { move(item, to: slots[index - 1].item) }
+            }
+            .accessibilityAction(named: L("Move Later")) {
+                if index + 1 < slots.count { move(item, to: slots[index + 1].item) }
+            }
     }
 
     private func macOSLimitWarning(_ limit: Int) -> some View {
@@ -760,5 +784,14 @@ private struct InstallModule: View {
                 .disabled(busy)
             }
         }
+    }
+}
+
+
+private struct CardHeightKey: PreferenceKey {
+    static let defaultValue: [PanelItem: CGFloat] = [:]
+
+    static func reduce(value: inout [PanelItem: CGFloat], nextValue: () -> [PanelItem: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
     }
 }
