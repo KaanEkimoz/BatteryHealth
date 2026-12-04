@@ -88,8 +88,13 @@ struct PanelView: View {
                               detail: model.daemonError ?? L("The background service didn’t answer."),
                               button: L("Repair…")) { model.installDaemon() }
             } else {
-                if let l = model.macOSLimit, model.config.limitEnabled { macOSLimitWarning(l) }
-                limitModule
+                if model.needsDaemonUpdate {
+                    InstallModule(busy: model.busy, title: L("Update charge control"),
+                                  detail: L("This version of Battery Health comes with a new background service. Update it so charging works as described. You’ll be asked for your password once."),
+                                  button: L("Update…")) { model.installDaemon() }
+                }
+                if let l = model.macOSLimit, model.config.limitEnabled, !model.macOSManaged { macOSLimitWarning(l) }
+                if model.macOSManaged { managedLimitModule } else { limitModule }
                 if shows(.powerFlow), let b = model.battery {
                     PowerFlowModule(battery: b)
                         .hoverRemovable(.powerFlow) { setHidden(.powerFlow, true) }
@@ -111,7 +116,7 @@ struct PanelView: View {
         let b = model.battery
         return HStack(spacing: 14) {
             BatteryGlyph(level: b?.percent ?? 0,
-                         limit: model.daemon != nil && model.config.limitEnabled ? model.config.upperLimit : nil,
+                         limit: model.daemon != nil ? model.effectiveLimit : nil,
                          tint: tint)
                 .frame(width: 58, height: 28)
             VStack(alignment: .leading, spacing: 1) {
@@ -152,6 +157,15 @@ struct PanelView: View {
         let c = d.config
         let limit = pct(c.upperLimit)
         if d.backend == .unsupported { return L("Not supported on this Mac") }
+        if d.backend == .macOSManaged {
+            guard let l = d.managedLimit else { return L("No limit – macOS charges normally") }
+            if c.dischargeToLimit { return L("Discharging to \(pct(l))") }
+            if !b.externalConnected { return L("Limit \(pct(l)) armed") }
+            if b.isCharging { return L("Charging to \(pct(l))") }
+            if b.percent > l { return L("Settling to \(pct(l))") }
+            if b.percent >= l - 1 { return L("Holding at \(pct(l))") }
+            return L("Waiting to charge")
+        }
         if !c.limitEnabled || c.upperLimit >= 100 { return L("No limit – macOS charges normally") }
         if c.topUpToFull { return b.percent >= 100 ? L("Topped up to \(pct(100))") : L("Topping up to \(pct(100))") }
         if c.dischargeToLimit { return L("Discharging to \(limit)") }
@@ -226,28 +240,62 @@ struct PanelView: View {
         }
     }
 
+    /// macOS 27 locks the firmware keys, so the limit is macOS's own setting.
+    private var managedLimitModule: some View {
+        Module {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(L("Charge Limit")).font(.system(size: 13, weight: .semibold))
+                    Spacer()
+                    Text(model.daemon?.managedLimit.map(pct) ?? L("Off"))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                Text(model.daemon?.managedLimit == nil
+                     ? L("Turn on Charge Limit in System Settings so charging stops before the battery is full.")
+                     : L("Set in System Settings. On this macOS version, only macOS can change the limit."))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(L("Open Battery Settings")) { model.openBatterySettings() }
+                    .controlSize(.small)
+                if let e = model.daemon?.lastError {
+                    Label(e, systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 11)).foregroundStyle(.orange).lineLimit(3)
+                }
+            }
+        }
+    }
+
     // MARK: Quick actions
 
     private var quickActions: some View {
         let b = model.battery
         let onAC = b?.externalConnected == true
-        let on = model.config.limitEnabled
+        let managed = model.macOSManaged
+        let limit = model.effectiveLimit
         return Module {
             HStack(alignment: .top, spacing: 0) {
-                QuickToggle(symbol: "bolt.fill", title: L("Top Up"), subtitle: onAC ? L("to \(pct(100)) once") : L("plug in first"),
-                            isOn: model.config.topUpToFull, tint: .green,
-                            enabled: onAC && on) {
-                    model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
+                if !managed {
+                    QuickToggle(symbol: "bolt.fill", title: L("Top Up"), subtitle: onAC ? L("to \(pct(100)) once") : L("plug in first"),
+                                isOn: model.config.topUpToFull, tint: .green,
+                                enabled: onAC && limit != nil) {
+                        model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
+                    }
                 }
-                QuickToggle(symbol: "arrow.down.right", title: L("Discharge"), subtitle: onAC ? L("to \(pct(model.config.upperLimit))") : L("plug in first"),
+                QuickToggle(symbol: "arrow.down.right", title: L("Discharge"),
+                            subtitle: !onAC ? L("plug in first") : limit.map { L("to \(pct($0))") } ?? L("no limit set"),
                             isOn: model.config.dischargeToLimit, tint: .blue,
-                            enabled: onAC && on && (b?.percent ?? 0) > model.config.upperLimit && model.daemon?.adapterKey != nil) {
+                            enabled: onAC && limit != nil && (b?.percent ?? 0) > (limit ?? 100) && model.daemon?.adapterKey != nil) {
                     model.update { $0.dischargeToLimit.toggle(); if $0.dischargeToLimit { $0.topUpToFull = false } }
                 }
-                QuickToggle(symbol: "thermometer.medium", title: L("Heat Guard"),
-                            subtitle: model.daemon?.heatHold == true ? L("pausing now") : L("above \(Int(model.config.heatLimitC))°C"),
-                            isOn: model.config.heatProtection, tint: .orange, enabled: true) {
-                    model.update { $0.heatProtection.toggle() }
+                if !managed {
+                    QuickToggle(symbol: "thermometer.medium", title: L("Heat Guard"),
+                                subtitle: model.daemon?.heatHold == true ? L("pausing now") : L("above \(Int(model.config.heatLimitC))°C"),
+                                isOn: model.config.heatProtection, tint: .orange, enabled: true) {
+                        model.update { $0.heatProtection.toggle() }
+                    }
                 }
             }
         }

@@ -58,34 +58,44 @@ final class StatusMenu: NSObject {
             menu.addItem(.separator())
         }
 
-        let limitItem = NSMenuItem(title: L("Charge Limit"), action: nil, keyEquivalent: "")
-        let limits = NSMenu()
-        limits.autoenablesItems = false
-        limits.addItem(ClosureItem(L("Off"), checked: !c.limitEnabled) {
-            model.update { $0.limitEnabled = false }
-        })
-        limits.addItem(.separator())
-        for v in stride(from: ChargeConfig.limitRange.lowerBound, through: ChargeConfig.limitRange.upperBound, by: 5) {
-            limits.addItem(ClosureItem(pct(v), checked: c.limitEnabled && c.upperLimit == v) {
-                model.update { $0.limitEnabled = true; $0.upperLimit = v }
+        let limit = model.effectiveLimit
+        if model.macOSManaged {
+            // macOS 27: the limit lives in System Settings.
+            let title = L("Charge Limit") + ": " + (limit.map(pct) ?? L("Off"))
+            menu.addItem(ClosureItem(title + "…", enabled: ready) { model.openBatterySettings() })
+        } else {
+            let limitItem = NSMenuItem(title: L("Charge Limit"), action: nil, keyEquivalent: "")
+            let limits = NSMenu()
+            limits.autoenablesItems = false
+            limits.addItem(ClosureItem(L("Off"), checked: !c.limitEnabled) {
+                model.update { $0.limitEnabled = false }
+            })
+            limits.addItem(.separator())
+            for v in stride(from: ChargeConfig.limitRange.lowerBound, through: ChargeConfig.limitRange.upperBound, by: 5) {
+                limits.addItem(ClosureItem(pct(v), checked: c.limitEnabled && c.upperLimit == v) {
+                    model.update { $0.limitEnabled = true; $0.upperLimit = v }
+                })
+            }
+            limitItem.submenu = limits
+            limitItem.isEnabled = ready
+            menu.addItem(limitItem)
+
+            menu.addItem(ClosureItem(L("Top Up to \(pct(100)) Once"), checked: c.topUpToFull,
+                                     enabled: ready && onAC && limit != nil) {
+                model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
             })
         }
-        limitItem.submenu = limits
-        limitItem.isEnabled = ready
-        menu.addItem(limitItem)
-
-        menu.addItem(ClosureItem(L("Top Up to \(pct(100)) Once"), checked: c.topUpToFull,
-                                 enabled: ready && onAC && c.limitEnabled) {
-            model.update { $0.topUpToFull.toggle(); if $0.topUpToFull { $0.dischargeToLimit = false } }
-        })
-        menu.addItem(ClosureItem(L("Discharge to \(pct(c.upperLimit))"), checked: c.dischargeToLimit,
-                                 enabled: ready && onAC && c.limitEnabled && (b?.percent ?? 0) > c.upperLimit
-                                    && model.daemon?.adapterKey != nil) {
-            model.update { $0.dischargeToLimit.toggle(); if $0.dischargeToLimit { $0.topUpToFull = false } }
-        })
-        menu.addItem(ClosureItem(L("Heat Guard"), checked: c.heatProtection, enabled: ready) {
-            model.update { $0.heatProtection.toggle() }
-        })
+        if let limit {
+            menu.addItem(ClosureItem(L("Discharge to \(pct(limit))"), checked: c.dischargeToLimit,
+                                     enabled: ready && onAC && (b?.percent ?? 0) > limit && model.daemon?.adapterKey != nil) {
+                model.update { $0.dischargeToLimit.toggle(); if $0.dischargeToLimit { $0.topUpToFull = false } }
+            })
+        }
+        if !model.macOSManaged {
+            menu.addItem(ClosureItem(L("Heat Guard"), checked: c.heatProtection, enabled: ready) {
+                model.update { $0.heatProtection.toggle() }
+            })
+        }
         menu.addItem(ClosureItem(L("MagSafe LED Shows Limit"), checked: c.controlMagSafeLED, enabled: ready) {
             model.update { $0.controlMagSafeLED.toggle() }
         })

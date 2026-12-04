@@ -83,6 +83,15 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// macOS 27: the firmware keys are locked, macOS's own limit is the one that counts.
+    var macOSManaged: Bool { daemon?.backend == .macOSManaged }
+
+    /// The limit being enforced now: ours, or macOS's on macOS 27. Nil = none.
+    var effectiveLimit: Int? {
+        if macOSManaged { return daemon?.managedLimit }
+        return config.limitEnabled && config.upperLimit < 100 ? config.upperLimit : nil
+    }
+
     var needsDaemonUpdate: Bool {
         guard let d = daemon else { return false }
         return d.daemonVersion != BatteryHealthIDs.daemonVersion

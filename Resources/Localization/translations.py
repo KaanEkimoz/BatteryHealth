@@ -53,6 +53,18 @@ T = {
 "Discharge to %@": ("%@ Seviyesine Boşalt", "Descargar al %@"),
 "Settings…": ("Ayarlar…", "Ajustes…"),
 "Quit Battery Health": ("Battery Health'ten Çık", "Salir de Battery Health"),
+"Set in System Settings. On this macOS version, only macOS can change the limit.":
+ ("Sistem Ayarları'nda belirlenir. Bu macOS sürümünde limiti yalnızca macOS değiştirebilir.",
+  "Se ajusta en Ajustes del Sistema. En esta versión de macOS, solo macOS puede cambiar el límite."),
+"Turn on Charge Limit in System Settings so charging stops before the battery is full.":
+ ("Pil dolmadan şarjın durması için Sistem Ayarları'nda Şarj Limiti'ni açın.",
+  "Activa el límite de carga en Ajustes del Sistema para que la carga se detenga antes de llenar la batería."),
+"no limit set": ("limit yok", "sin límite"),
+"Update charge control": ("Şarj kontrolünü güncelle", "Actualizar el control de carga"),
+"This version of Battery Health comes with a new background service. Update it so charging works as described. You’ll be asked for your password once.":
+ ("Battery Health'in bu sürümü yeni bir arka plan servisiyle geliyor. Şarjın anlatıldığı gibi çalışması için servisi güncelleyin. Şifreniz bir kez sorulur.",
+  "Esta versión de Battery Health incluye un nuevo servicio en segundo plano. Actualízalo para que la carga funcione como se describe. Se te pedirá la contraseña una vez."),
+"Update…": ("Güncelle…", "Actualizar…"),
 "Check for Updates…": ("Güncellemeleri Denetle…", "Buscar actualizaciones…"),
 "Cycles": ("Döngü", "Ciclos"),
 "Discharge": ("Boşalt", "Descargar"),

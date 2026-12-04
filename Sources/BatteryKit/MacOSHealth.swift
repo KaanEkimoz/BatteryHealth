@@ -56,3 +56,28 @@ public enum MacOSChargeLimit {
         return nil
     }
 }
+
+extension MacOSChargeLimit {
+    /// The lowest charge limit macOS is enforcing right now, whatever set it
+    /// (System Settings' Charge Limit shows up here on macOS 27). Nil: none.
+    public static func readActive() -> Int? {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
+        p.arguments = ["-g", "battlimit"]
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch { return nil }
+        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        p.waitUntilExit()
+        var limits: [Int] = []
+        // One "{ ... }" block per policy.
+        for block in text.components(separatedBy: "}") {
+            guard !block.contains("Terminated = 1") else { continue }
+            for line in block.split(separator: "\n") where line.contains("chargeSocLimitSoc") {
+                if let n = Int(line.filter(\.isNumber)), n < 100 { limits.append(n) }
+            }
+        }
+        return limits.min()
+    }
+}

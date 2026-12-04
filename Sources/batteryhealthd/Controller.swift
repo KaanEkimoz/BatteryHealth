@@ -24,6 +24,8 @@ final class Controller {
     private var holdGauge: Int?
     private var offTargetSince: Date?
     private var offTargetDirection = 0
+    /// `.macOSManaged`: macOS's own limit, read with pmset each reconcile.
+    private var managedLimit: Int?
 
     init() throws {
         control = ChargeControl(smc: try SMC())
@@ -69,7 +71,8 @@ final class Controller {
                      heatHold: heatHold,
                      state: lastState,
                      lastError: lastError,
-                     lastReconcile: lastReconcile)
+                     lastReconcile: lastReconcile,
+                     managedLimit: managedLimit)
     }
 
     /// Called before sleep: never leave the adapter cut, and on the legacy
@@ -98,17 +101,27 @@ final class Controller {
         let disk = ChargeConfig.load()
         if disk != config { config = disk }
         guard let b = BatterySnapshot.read() else { record(state: "No battery found", error: nil); return }
+        if control.backend == .macOSManaged {
+            let l = MacOSChargeLimit.readActive()
+            if l != managedLimit { log("macOS charge limit: \(l.map { "\($0)%" } ?? "none")") }
+            managedLimit = l
+            // macOS owns the limit: nothing here can top up or pause for heat.
+            if config.topUpToFull { config.topUpToFull = false; try? config.save() }
+        }
+        let limit = effectiveLimit
 
         // One-shot flags end with the AC session / once reached.
         var changed = false
         if config.topUpToFull && !b.externalConnected { config.topUpToFull = false; changed = true }
-        if config.dischargeToLimit && (!b.externalConnected || b.percent <= config.upperLimit) {
+        if config.dischargeToLimit && (!b.externalConnected || limit == nil || b.percent <= limit!) {
             config.dischargeToLimit = false; changed = true
         }
         if changed { try? config.save() }
 
         // Heat protection with 2 °C hysteresis.
-        if config.heatProtection && b.externalConnected && b.temperatureC >= config.heatLimitC {
+        if control.backend == .macOSManaged {
+            heatHold = false
+        } else if config.heatProtection && b.externalConnected && b.temperatureC >= config.heatLimitC {
             if !heatHold { log("heat hold on at \(b.temperatureC)C") }
             heatHold = true
         } else if heatHold && (b.temperatureC <= config.heatLimitC - 2 || !b.externalConnected || !config.heatProtection) {
@@ -122,16 +135,17 @@ final class Controller {
             switch control.backend {
             case .firmwareRange: state = try reconcileFirmware(b)
             case .legacyInhibit: state = try reconcileLegacy(b)
+            case .macOSManaged: state = managedState(b)
             case .unsupported: state = "This Mac's firmware exposes no charge-control keys"
             }
         } catch let e {
             error = "\(e)"
         }
 
-        let wantDischarge = config.dischargeToLimit && config.limitEnabled
+        let wantDischarge = config.dischargeToLimit && limit != nil
         if let e = setDischarge(wantDischarge) { error = [error, e].compactMap { $0 }.joined(separator: "; ") }
-        if wantDischarge { state = "Discharging to \(config.upperLimit)% (adapter cut)" }
-        updateLED(b, discharging: wantDischarge)
+        if wantDischarge, let limit { state = "Discharging to \(limit)% (adapter cut)" }
+        updateLED(b, discharging: wantDischarge, limit: limit)
 
         record(state: state, error: error)
     }
@@ -189,12 +203,27 @@ final class Controller {
 
     /// Green = held at the limit, orange = moving toward it (charging or
     /// discharging). Unplugged, limiter off or LED control off: hand back to macOS.
-    private func updateLED(_ b: BatterySnapshot, discharging: Bool) {
+    /// The limit being enforced right now, by us or (macOS 27) by macOS.
+    private var effectiveLimit: Int? {
+        if control.backend == .macOSManaged { return managedLimit }
+        return config.limitEnabled && config.upperLimit < 100 ? config.upperLimit : nil
+    }
+
+    private func managedState(_ b: BatterySnapshot) -> String {
+        guard let limit = managedLimit else { return "No limit – macOS charges to 100%" }
+        if !b.externalConnected { return "Limit \(limit)% set in macOS (on battery)" }
+        if b.isCharging { return "Charging to \(limit)%" }
+        if b.percent > limit { return "Above limit – settling to \(limit)%" }
+        if b.percent >= limit - 1 { return "Holding at \(limit)%" }
+        return "Waiting to charge"
+    }
+
+    private func updateLED(_ b: BatterySnapshot, discharging: Bool, limit: Int?) {
         guard control.hasMagSafeLED else { return }
         let led: ChargeControl.LED
-        if !config.controlMagSafeLED || !config.limitEnabled || !b.externalConnected || config.topUpToFull {
+        if !config.controlMagSafeLED || limit == nil || !b.externalConnected || config.topUpToFull {
             led = .system
-        } else if discharging || b.isCharging || (b.amperageA < -0.3 && b.percent > config.upperLimit) {
+        } else if discharging || b.isCharging || (b.amperageA < -0.3 && b.percent > limit!) {
             // Charging, our forced discharge, or the firmware running the Mac
             // from the battery while it settles down to the limit. A drain at
             // the limit only means the Mac briefly needs more than the charger

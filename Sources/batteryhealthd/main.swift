@@ -148,6 +148,9 @@ func printStatus(json: Bool) {
     }
     print("Backend:        \(control.backend.rawValue)  (adapter key: \(control.adapterKey ?? "none"))")
     if let r = range { print("Firmware range: \(r.active ? "ACTIVE" : "inactive")  \(r.lower)–\(r.upper)%") }
+    if control.backend == .macOSManaged {
+        print("macOS limit:    \(MacOSChargeLimit.readActive().map { "\($0)%" } ?? "none")  (set in System Settings → Battery)")
+    }
     if let cut = control.isAdapterCut() { print("Adapter cut:    \(cut)") }
     print("Power:          adapter \(String(format: "%.1f", b?.adapterInW ?? 0)) W, battery \(String(format: "%+.1f", b?.batteryW ?? 0)) W, system \(String(format: "%.1f", b?.systemLoadW ?? 0)) W")
     print("Config:         limit \(cfg.upperLimit)%\(cfg.limitEnabled ? (cfg.holdsAtLimit ? " (hold)" : " (resume at \(cfg.lowerLimit)%)") : " off"), heat \(cfg.heatProtection ? "\(Int(cfg.heatLimitC))°C" : "off"), topUp \(cfg.topUpToFull), discharge \(cfg.dischargeToLimit)")
@@ -195,7 +198,7 @@ let usage = """
 batteryhealthd – battery charge limiter for Apple silicon Macs
 
   status [--json]        show battery, backend and limiter state (no sudo needed)
-  keys                   list charge-related SMC keys on this Mac
+  keys [prefix]          list charge-related SMC keys (or keys with a prefix)
   set <upper> [gap]      limit charging to <upper>% (gap 1 = hold at limit, default)
   gap <n>                resume charging n% below the limit (1 = hold at limit)
   on | off               enable / disable the limiter
@@ -217,7 +220,10 @@ case "status":
 case "keys":
     let smc = (try? SMC()) ?? { fail("cannot open SMC") }()
     let keys = (try? smc.allKeys()) ?? []
-    for k in keys where k.hasPrefix("CH") || k.hasPrefix("bf") || k.hasPrefix("AC") || k == "BUIC" {
+    // `keys TB` lists keys with that prefix instead of the charge-related ones.
+    let prefix = args.count >= 2 ? args[1] : nil
+    for k in keys where prefix.map({ k.hasPrefix($0) })
+        ?? (k.hasPrefix("CH") || k.hasPrefix("bf") || k.hasPrefix("AC") || k == "BUIC") {
         let info = try? smc.keyInfo(k)
         let val: String
         do { val = try smc.read(k).map { String(format: "%02x", $0) }.joined(separator: " ") }

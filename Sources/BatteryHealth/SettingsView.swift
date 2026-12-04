@@ -38,6 +38,7 @@ struct SettingsView: View {
                     ToggleRow(title: L("MagSafe LED Shows Limit"),
                               subtitle: L("Green when held, orange when moving"),
                               isOn: binding(\.controlMagSafeLED))
+                    if !model.macOSManaged {
                     Divider().padding(.leading, 12)
                     ToggleRow(title: L("Heat Guard"),
                               subtitle: L("Pause charging while the battery is hot"),
@@ -61,6 +62,7 @@ struct SettingsView: View {
                     .padding(.vertical, 8)
                     .disabled(!model.config.heatProtection)
                     .opacity(model.config.heatProtection ? 1 : 0.45)
+                    }
                 }
             }
 

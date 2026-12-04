@@ -10,6 +10,10 @@ public enum ChargeBackend: String, Codable {
     case firmwareRange
     /// `CHTE` (Tahoe) or `CH0B`/`CH0C` (older): software toggles charging.
     case legacyInhibit
+    /// The firmware range keys exist but refuse even root (macOS 27). Only
+    /// macOS's own charge limit can stop charging; we read it, run the
+    /// MagSafe LED and use the adapter key for Discharge.
+    case macOSManaged
     case unsupported
 }
 
@@ -47,7 +51,7 @@ public final class ChargeControl {
     public init(smc: SMC) {
         self.smc = smc
         if smc.hasKey(Self.fwActivation) && smc.hasKey(Self.fwUpper) && smc.hasKey(Self.fwLower) {
-            backend = .firmwareRange
+            backend = Self.isLocked(smc, Self.fwActivation) ? .macOSManaged : .firmwareRange
         } else if smc.hasKey("CHTE") || (smc.hasKey("CH0B") && smc.hasKey("CH0C")) {
             backend = .legacyInhibit
         } else {
@@ -58,6 +62,12 @@ public final class ChargeControl {
         else if smc.hasKey("CH0I") { adapterKey = "CH0I" }
         else { adapterKey = nil }
         hasMagSafeLED = smc.hasKey("ACLC")
+    }
+
+    private static func isLocked(_ smc: SMC, _ key: String) -> Bool {
+        do { _ = try smc.read(key); return false }
+        catch SMCError.notPrivileged { return true }
+        catch { return false }
     }
 
     // MARK: Firmware range (bfF0 / bfD0 / bfE0)

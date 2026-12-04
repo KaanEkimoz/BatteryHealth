@@ -85,6 +85,7 @@
 "Resume charging" = "Şarja yeniden başla";
 "Set Up Charge Control…" = "Şarj Kontrolünü Kur…";
 "Set Up…" = "Kur…";
+"Set in System Settings. On this macOS version, only macOS can change the limit." = "Sistem Ayarları'nda belirlenir. Bu macOS sürümünde limiti yalnızca macOS değiştirebilir.";
 "Set up charge limiting" = "Şarj limitini kurun";
 "Settings" = "Ayarlar";
 "Settings…" = "Ayarlar…";
@@ -96,15 +97,19 @@
 "System Settings" = "Sistem Ayarları";
 "Temperature" = "Sıcaklık";
 "The background service didn’t answer." = "Arka plan servisi yanıt vermedi.";
+"This version of Battery Health comes with a new background service. Update it so charging works as described. You’ll be asked for your password once." = "Battery Health'in bu sürümü yeni bir arka plan servisiyle geliyor. Şarjın anlatıldığı gibi çalışması için servisi güncelleyin. Şifreniz bir kez sorulur.";
 "Time Left" = "Kalan Süre";
 "Top Up" = "Doldur";
 "Top Up to %@ Once" = "Bir Kez %@ Doldur";
 "Topped up to %@" = "%@ seviyesine dolduruldu";
 "Topping up to %@" = "%@ seviyesine dolduruluyor";
 "Turn Off and Use macOS Charging" = "Kapat ve macOS Şarjını Kullan";
+"Turn on Charge Limit in System Settings so charging stops before the battery is full." = "Pil dolmadan şarjın durması için Sistem Ayarları'nda Şarj Limiti'ni açın.";
 "Update Charge Control…" = "Şarj Kontrolünü Güncelle…";
 "Update available" = "Güncelleme var";
+"Update charge control" = "Şarj kontrolünü güncelle";
 "Updates" = "Güncellemeler";
+"Update…" = "Güncelle…";
 "Uptime" = "Açık Kalma";
 "Waiting to charge" = "Şarj için bekliyor";
 "Waiting…" = "Bekleniyor…";
@@ -115,6 +120,7 @@
 "idle" = "beklemede";
 "macOS charges normally" = "macOS normal şarj ediyor";
 "macOS’s own %@ limit is also on" = "macOS'un kendi %@ limiti de açık";
+"no limit set" = "limit yok";
 "of %lld W charger" = "%lld W şarj aletinden";
 "of 1000 rated" = "1000 döngü ömürlü";
 "on battery" = "pilde";

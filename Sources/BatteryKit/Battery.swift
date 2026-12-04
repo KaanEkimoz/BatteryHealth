@@ -75,17 +75,26 @@ public struct BatterySnapshot: Codable, Equatable {
             return Double(Int64(bitPattern: n.uint64Value)) / 1000
         }
 
+        // macOS 27 moved the raw capacities into BatteryData and dropped
+        // Temperature and StateOfCharge from the registry.
+        let rawMax = int(dict, "AppleRawMaxCapacity") ?? int(data, "AppleRawMaxCapacity") ?? 0
+        let rawCurrent = int(dict, "AppleRawCurrentCapacity") ?? int(data, "AppleRawCurrentCapacity")
+        let gauge = int(data, "StateOfCharge") ?? rawCurrent.flatMap { c in
+            rawMax > 0 ? Int((Double(c) / Double(rawMax) * 100).rounded()) : nil
+        }
+        let temperature = int(dict, "Temperature").map { Double($0) / 100 } ?? SMCTemperature.batteryC() ?? 0
+
         return BatterySnapshot(
             percent: int(dict, "CurrentCapacity") ?? 0,
-            gaugePercent: int(data, "StateOfCharge"),
+            gaugePercent: gauge,
             isCharging: dict["IsCharging"] as? Bool ?? false,
             externalConnected: dict["ExternalConnected"] as? Bool ?? false,
             fullyCharged: dict["FullyCharged"] as? Bool ?? false,
             cycleCount: int(dict, "CycleCount") ?? 0,
-            designCapacity: int(dict, "DesignCapacity") ?? 0,
-            rawMaxCapacity: int(dict, "AppleRawMaxCapacity") ?? 0,
-            nominalCapacity: int(dict, "NominalChargeCapacity") ?? 0,
-            temperatureC: Double(int(dict, "Temperature") ?? 0) / 100,
+            designCapacity: int(dict, "DesignCapacity") ?? int(data, "DesignCapacity") ?? 0,
+            rawMaxCapacity: rawMax,
+            nominalCapacity: int(dict, "NominalChargeCapacity") ?? int(data, "NominalChargeCapacity") ?? 0,
+            temperatureC: temperature,
             voltageV: Double(int(dict, "Voltage") ?? 0) / 1000,
             amperageA: Double(Int64(bitPattern: (dict["Amperage"] as? NSNumber)?.uint64Value ?? 0)) / 1000,
             adapterWatts: int(adapter, "Watts"),
@@ -99,5 +108,19 @@ public struct BatterySnapshot: Codable, Equatable {
             batteryW: milliwatts("BatteryPower"),
             systemLoadW: milliwatts("SystemLoad")
         )
+    }
+}
+
+/// Battery temperature from the SMC (`TB0T`, a little-endian float in °C),
+/// for macOS releases that no longer publish it in the battery registry.
+/// Readable without root.
+enum SMCTemperature {
+    private static let smc = try? SMC()
+
+    static func batteryC() -> Double? {
+        guard let smc, let b = try? smc.read("TB0T"), b.count == 4 else { return nil }
+        let bits = UInt32(b[0]) | UInt32(b[1]) << 8 | UInt32(b[2]) << 16 | UInt32(b[3]) << 24
+        let c = Double(Float(bitPattern: bits))
+        return c > -40 && c < 120 ? c : nil
     }
 }

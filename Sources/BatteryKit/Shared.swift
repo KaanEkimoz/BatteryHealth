@@ -10,7 +10,7 @@ public enum BatteryHealthIDs {
     public static let logPath = "/var/log/batteryhealthd.log"
     /// Bumped whenever the daemon's behaviour or protocol changes, so the app
     /// can offer to reinstall it.
-    public static let daemonVersion = 4
+    public static let daemonVersion = 5
 }
 
 public struct ChargeConfig: Codable, Equatable {
@@ -100,10 +100,13 @@ public struct DaemonStatus: Codable {
     public var state: String
     public var lastError: String?
     public var lastReconcile: Date
+    /// On `.macOSManaged`: the limit macOS enforces (nil = none, charges to 100%).
+    public var managedLimit: Int?
 
     public init(daemonVersion: Int, backend: ChargeBackend, adapterKey: String?, config: ChargeConfig,
                 firmwareRange: FirmwareRange?, adapterCut: Bool?, heatHold: Bool, state: String,
-                lastError: String?, lastReconcile: Date) {
+                lastError: String?, lastReconcile: Date, managedLimit: Int? = nil) {
+        self.managedLimit = managedLimit
         self.daemonVersion = daemonVersion; self.backend = backend; self.adapterKey = adapterKey
         self.config = config; self.firmwareRange = firmwareRange; self.adapterCut = adapterCut
         self.heatHold = heatHold; self.state = state; self.lastError = lastError; self.lastReconcile = lastReconcile

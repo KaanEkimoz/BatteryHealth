@@ -85,6 +85,7 @@
 "Resume charging" = "Reanudar carga";
 "Set Up Charge Control…" = "Configurar control de carga…";
 "Set Up…" = "Configurar…";
+"Set in System Settings. On this macOS version, only macOS can change the limit." = "Se ajusta en Ajustes del Sistema. En esta versión de macOS, solo macOS puede cambiar el límite.";
 "Set up charge limiting" = "Configura el límite de carga";
 "Settings" = "Ajustes";
 "Settings…" = "Ajustes…";
@@ -96,15 +97,19 @@
 "System Settings" = "Ajustes del Sistema";
 "Temperature" = "Temperatura";
 "The background service didn’t answer." = "El servicio en segundo plano no respondió.";
+"This version of Battery Health comes with a new background service. Update it so charging works as described. You’ll be asked for your password once." = "Esta versión de Battery Health incluye un nuevo servicio en segundo plano. Actualízalo para que la carga funcione como se describe. Se te pedirá la contraseña una vez.";
 "Time Left" = "Tiempo restante";
 "Top Up" = "Completar";
 "Top Up to %@ Once" = "Completar al %@ una vez";
 "Topped up to %@" = "Completada al %@";
 "Topping up to %@" = "Completando al %@";
 "Turn Off and Use macOS Charging" = "Desactivar y usar la carga de macOS";
+"Turn on Charge Limit in System Settings so charging stops before the battery is full." = "Activa el límite de carga en Ajustes del Sistema para que la carga se detenga antes de llenar la batería.";
 "Update Charge Control…" = "Actualizar control de carga…";
 "Update available" = "Actualización disponible";
+"Update charge control" = "Actualizar el control de carga";
 "Updates" = "Actualizaciones";
+"Update…" = "Actualizar…";
 "Uptime" = "Tiempo encendido";
 "Waiting to charge" = "Esperando para cargar";
 "Waiting…" = "Esperando…";
@@ -115,6 +120,7 @@
 "idle" = "en reposo";
 "macOS charges normally" = "macOS carga con normalidad";
 "macOS’s own %@ limit is also on" = "El límite de %@ de macOS también está activo";
+"no limit set" = "sin límite";
 "of %lld W charger" = "de un cargador de %lld W";
 "of 1000 rated" = "de 1000 previstos";
 "on battery" = "con batería";
