@@ -34,6 +34,16 @@ final class StatusMenu: NSObject {
 
     /// Opens the panel as if the icon had been clicked.
     private func openPanel() {
+        // macOS 27: the button has no action; clicks reach MenuBarExtra as an
+        // "expanded interface" request on the status item, so ask for one.
+        let request = NSSelectorFromString("_requestExpandedInterfaceSession")
+        let windows = NSApp.windows.filter { String(describing: type(of: $0)).contains("NSStatusBarWindow") }
+        for w in windows where w.responds(to: NSSelectorFromString("statusItem")) {
+            if let item = w.value(forKey: "statusItem") as? NSStatusItem, item.button != nil, item.responds(to: request) {
+                item.perform(request)
+                return
+            }
+        }
         guard let view = statusButton ?? statusBarContentView() else { return }
         Self.firstButton(in: view)?.performClick(nil)
     }
