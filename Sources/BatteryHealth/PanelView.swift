@@ -57,16 +57,12 @@ struct PanelView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
+        PanelScroll(page: page) {
             switch page {
             case .main:
-                PanelScroll { mainPage }
-                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+                mainPage
             case .settings:
-                PanelScroll {
-                    SettingsView(model: model, onBack: { withAnimation(motion) { page = .main } })
-                }
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+                SettingsView(model: model, onBack: { page = .main })
             }
         }
         .frame(width: Metrics.width)
@@ -77,7 +73,7 @@ struct PanelView: View {
             model.panelVisible = true
             showPendingSettings()
         }
-        .onChange(of: model.pendingSettings) { _ in showPendingSettings() }
+        .onChange(of: model.pendingSettings) { showPendingSettings() }
         .onDisappear { model.panelVisible = false }
     }
 
@@ -516,7 +512,7 @@ struct PanelView: View {
         HStack(spacing: 6) {
             addMenu
             Spacer()
-            Button { withAnimation(motion) { page = .settings } } label: {
+            Button { page = .settings } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
@@ -568,9 +564,10 @@ struct PanelView: View {
     }
 }
 
-// MenuBarExtra proposes an unconstrained height when sizing its window. Set
-// the viewport from the content height so ScrollView reports a usable size.
+// Keep the last measured viewport height across page changes. MenuBarExtra
+// gets the new height once the destination page has finished laying out.
 private struct PanelScroll<Content: View>: View {
+    let page: PanelView.Page
     @ViewBuilder var content: Content
     @State private var contentHeight: CGFloat = 524
 
@@ -586,6 +583,8 @@ private struct PanelScroll<Content: View>: View {
                     if height > 0 { contentHeight = height }
                 }
         }
+        .id(page)
+        .transition(.identity)
         .frame(height: min(contentHeight, maxHeight))
     }
 }
