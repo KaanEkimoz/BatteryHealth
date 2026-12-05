@@ -19,8 +19,6 @@
 "Calculating…" = "Hesaplanıyor…";
 "Cancelled" = "İptal edildi";
 "Capacity" = "Kapasite";
-"Card" = "Kart";
-"Card Size" = "Kart Boyutu";
 "Charge Control" = "Şarj Kontrolü";
 "Charge Limit" = "Şarj Limiti";
 "Charge control isn’t responding" = "Şarj kontrolü yanıt vermiyor";
@@ -54,7 +52,6 @@
 "Holds at %@ on the charger" = "Şarjdayken %@ seviyesinde tutar";
 "Install Updates Automatically" = "Güncellemeleri Otomatik Yükle";
 "It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let Battery Health hold the limit." = "Yeniden şarj etmeden önce daha büyük bir düşüş bekler; bu yüzden pil şarjdayken limitinizin altında kalabilir. Pil → Şarj bölümünde %@ yapın, limiti Battery Health tutsun.";
-"Large" = "Büyük";
 "Limit %@ armed" = "%@ limiti hazır";
 "Login item: %@" = "Giriş öğesi: %@";
 "MagSafe LED Shows Limit" = "MagSafe Işığı Limiti Göstersin";
@@ -96,7 +93,6 @@
 "Settings…" = "Ayarlar…";
 "Settling to %@" = "%@ seviyesine iniliyor";
 "Settling to limit on battery" = "Pilden limite iniliyor";
-"Small" = "Küçük";
 "Stock macOS charging restored" = "macOS'un standart şarjına dönüldü";
 "Stops at %@, resumes below %@" = "%@ seviyesinde durur, %@ altında yeniden başlar";
 "Suggest a Feature…" = "Özellik Öner…";
@@ -120,7 +116,6 @@
 "Waiting to charge" = "Şarj için bekliyor";
 "Waiting…" = "Bekleniyor…";
 "Warm" = "Ilık";
-"Width" = "Genişlik";
 "Your Mac has been on for %lld days" = "Mac %lld gündür açık";
 "above %lld°C" = "%lld°C üstünde";
 "at %@ on power" = "şarjda %@";

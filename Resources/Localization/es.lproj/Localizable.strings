@@ -19,8 +19,6 @@
 "Calculating…" = "Calculando…";
 "Cancelled" = "Cancelado";
 "Capacity" = "Capacidad";
-"Card" = "Tarjeta";
-"Card Size" = "Tamaño de tarjeta";
 "Charge Control" = "Control de carga";
 "Charge Limit" = "Límite de carga";
 "Charge control isn’t responding" = "El control de carga no responde";
@@ -54,7 +52,6 @@
 "Holds at %@ on the charger" = "Se mantiene en %@ con el cargador";
 "Install Updates Automatically" = "Instalar actualizaciones automáticamente";
 "It waits for a bigger drop before charging again, so the battery can sit below your limit on the charger. Set it to %@ in Battery → Charging and let Battery Health hold the limit." = "Espera a una bajada mayor antes de volver a cargar, así que la batería puede quedarse por debajo de tu límite con el cargador. Ponlo en %@ en Batería → Carga y deja que Battery Health mantenga el límite.";
-"Large" = "Grande";
 "Limit %@ armed" = "Límite de %@ activo";
 "Login item: %@" = "Ítem de inicio: %@";
 "MagSafe LED Shows Limit" = "El LED de MagSafe indica el límite";
@@ -96,7 +93,6 @@
 "Settings…" = "Ajustes…";
 "Settling to %@" = "Bajando a %@";
 "Settling to limit on battery" = "Bajando al límite con batería";
-"Small" = "Pequeña";
 "Stock macOS charging restored" = "Se restauró la carga estándar de macOS";
 "Stops at %@, resumes below %@" = "Se detiene en %@ y se reanuda por debajo de %@";
 "Suggest a Feature…" = "Sugerir una función…";
@@ -120,7 +116,6 @@
 "Waiting to charge" = "Esperando para cargar";
 "Waiting…" = "Esperando…";
 "Warm" = "Templada";
-"Width" = "Ancho";
 "Your Mac has been on for %lld days" = "Tu Mac lleva %lld días encendido";
 "above %lld°C" = "más de %lld °C";
 "at %@ on power" = "en %@ con cargador";

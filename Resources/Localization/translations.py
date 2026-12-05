@@ -8,11 +8,6 @@ import pathlib
 T = {
 "Make Card Larger": ("Kartı Büyüt", "Agrandar tarjeta"),
 "Make Card Smaller": ("Kartı Küçült", "Reducir tarjeta"),
-"Card Size": ("Kart Boyutu", "Tamaño de tarjeta"),
-"Card": ("Kart", "Tarjeta"),
-"Width": ("Genişlik", "Ancho"),
-"Small": ("Küçük", "Pequeña"),
-"Large": ("Büyük", "Grande"),
 "%@ below limit": ("Limitin %@ altı", "%@ por debajo del límite"),
 "%@ left": ("%@ kaldı", "quedan %@"),
 "%@ of %@": ("%@ / %@ mAh", "%@ de %@"),
