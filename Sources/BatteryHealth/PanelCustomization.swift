@@ -104,56 +104,78 @@ struct PanelLayout {
     }
 }
 
-/// A − button that appears while the pointer is over the item, like the close
-/// button on a macOS notification. The item stays fully usable underneath.
-struct HoverRemovable: ViewModifier {
+/// Puts card controls above the corner, with a continuous hover area from the
+/// card to the buttons. The negative padding keeps the grid slots unchanged.
+struct CardControls: ViewModifier {
     let item: PanelItem
-    var alignment: Alignment = .topTrailing
-    var badgeSize: CGFloat = 18
-    /// Pull the badge half outside the item's corner (for big modules).
-    var outside = true
+    let isWide: Bool
+    let isDragging: Bool
+    @Binding var hoveredCard: PanelItem?
+    let resize: () -> Void
     let remove: () -> Void
-    @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let overhang: CGFloat = 8
+
+    private var resizeTitle: String {
+        isWide ? L("Make Card Smaller") : L("Make Card Larger")
+    }
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: alignment) {
-                if hovering {
-                    Button(action: remove) {
-                        Image(systemName: "minus")
-                            .font(.system(size: badgeSize * 0.5, weight: .bold))
-                            .foregroundStyle(.primary)
-                            .frame(width: badgeSize, height: badgeSize)
-                            // Solid, not a material: on macOS 27 a material inside the
-                            // panel's glass turns the whole panel see-through.
-                            .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
-                            .overlay(Circle().strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
-                            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-                            .contentShape(Circle().inset(by: -4))
+            .padding([.top, .trailing], overhang)
+            .overlay(alignment: .topTrailing) {
+                if hoveredCard == item && !isDragging {
+                    HStack(spacing: 4) {
+                        if item.canResize {
+                            badge(isWide ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                                  title: resizeTitle, action: resize)
+                        }
+                        badge("minus", title: L("Hide \(item.title)"), action: remove)
                     }
-                    .buttonStyle(PressStyle())
-                    .offset(x: outside ? (alignment == .topTrailing ? 1 : -1) * badgeSize * 0.35 : 0,
-                            y: outside ? -badgeSize * 0.35 : 0)
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
-                    .help(L("Hide \(item.title)"))
-                    .accessibilityLabel(L("Hide \(item.title)"))
+                    .transition(.opacity)
                 }
             }
             .onHover { inside in
-                withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .spring(response: 0.25, dampingFraction: 1)) {
-                    hovering = inside
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.12)) {
+                    if inside {
+                        hoveredCard = item
+                    } else if hoveredCard == item {
+                        hoveredCard = nil
+                    }
                 }
             }
-            // Keyboard / VoiceOver path to the same action.
+            .padding([.top, .trailing], -overhang)
             .accessibilityAction(named: L("Hide \(item.title)"), remove)
+            .modifier(ResizeAccessibilityAction(title: resizeTitle, action: item.canResize ? resize : nil))
+    }
+
+    private func badge(_ symbol: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .semibold))
+                .frame(width: 22, height: 22)
+                // A solid background keeps the panel opaque on macOS 27.
+                .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
+                .overlay(Circle().strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .help(title)
+        .accessibilityLabel(title)
     }
 }
 
-extension View {
-    func hoverRemovable(_ item: PanelItem, alignment: Alignment = .topTrailing, badgeSize: CGFloat = 18,
-                        outside: Bool = true, remove: @escaping () -> Void) -> some View {
-        modifier(HoverRemovable(item: item, alignment: alignment, badgeSize: badgeSize,
-                                outside: outside, remove: remove))
+private struct ResizeAccessibilityAction: ViewModifier {
+    let title: String
+    let action: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let action {
+            content.accessibilityAction(named: title, action)
+        } else {
+            content
+        }
     }
 }

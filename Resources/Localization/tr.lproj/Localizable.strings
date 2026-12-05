@@ -58,6 +58,8 @@
 "Limit %@ armed" = "%@ limiti hazır";
 "Login item: %@" = "Giriş öğesi: %@";
 "MagSafe LED Shows Limit" = "MagSafe Işığı Limiti Göstersin";
+"Make Card Larger" = "Kartı Büyüt";
+"Make Card Smaller" = "Kartı Küçült";
 "Move Earlier" = "Öne taşı";
 "Move Later" = "Arkaya taşı";
 "No battery" = "Pil yok";

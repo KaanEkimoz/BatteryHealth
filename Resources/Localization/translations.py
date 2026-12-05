@@ -6,6 +6,8 @@ formatted for the language ("%80", "80 %"), so no suffixes are attached to them.
 import pathlib
 
 T = {
+"Make Card Larger": ("Kartı Büyüt", "Agrandar tarjeta"),
+"Make Card Smaller": ("Kartı Küçült", "Reducir tarjeta"),
 "Card Size": ("Kart Boyutu", "Tamaño de tarjeta"),
 "Card": ("Kart", "Tarjeta"),
 "Width": ("Genişlik", "Ancho"),

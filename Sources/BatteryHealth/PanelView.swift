@@ -21,6 +21,7 @@ struct PanelView: View {
     @State var page: Page = .main
     @AppStorage(PanelLayout.legacyOrderKey) private var legacyOrderRaw = ""
     @AppStorage(PanelLayout.wideKey) private var wideRaw = ""
+    @State private var hoveredCard: PanelItem?
     @GestureState private var drag: CardDrag? = nil
     @State private var measuredHeights: [PanelItem: CGFloat] = [:]
 
@@ -35,6 +36,12 @@ struct PanelView: View {
         var l = layout
         l.setHidden(item, hide)
         withAnimation(motion) { hiddenRaw = l.hiddenRaw }
+    }
+
+    private func toggleCardWidth(_ item: PanelItem) {
+        var updated = layout
+        updated.setWide(item, !updated.isWide(item))
+        withAnimation(motion) { wideRaw = updated.wideRaw }
     }
 
     private func move(_ item: PanelItem, to target: PanelItem) {
@@ -62,7 +69,6 @@ struct PanelView: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             }
         }
-        .padding(12)
         .frame(width: Metrics.width)
         .clipped()
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : calm, value: model.config)
@@ -442,7 +448,6 @@ struct PanelView: View {
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: Metrics.module))
-            .hoverRemovable(item, badgeSize: 16) { setHidden(item, true) }
             .overlay {
                 if isDropTarget {
                     RoundedRectangle(cornerRadius: Metrics.module)
@@ -450,9 +455,15 @@ struct PanelView: View {
                         .allowsHitTesting(false)
                 }
             }
+            .modifier(CardControls(item: item, isWide: layout.isWide(item), isDragging: drag != nil,
+                                   hoveredCard: $hoveredCard, resize: { toggleCardWidth(item) },
+                                   remove: {
+                                       hoveredCard = nil
+                                       setHidden(item, true)
+                                   }))
             .shadow(color: .black.opacity(isDragged ? 0.22 : 0), radius: isDragged ? 10 : 0, y: 4)
             .offset(x: slot.frame.minX + translation.width, y: slot.frame.minY + translation.height)
-            .zIndex(isDragged ? 1 : 0)
+            .zIndex(isDragged ? 2 : hoveredCard == item ? 1 : 0)
             .gesture(
                 DragGesture(minimumDistance: 5, coordinateSpace: .named("panelCards"))
                     .updating($drag) { value, state, transaction in
@@ -561,12 +572,15 @@ struct PanelView: View {
 // the viewport from the content height so ScrollView reports a usable size.
 private struct PanelScroll<Content: View>: View {
     @ViewBuilder var content: Content
-    @State private var contentHeight: CGFloat = 500
+    @State private var contentHeight: CGFloat = 524
 
     var body: some View {
-        let maxHeight = max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 68)
+        let maxHeight = max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 44)
         ScrollView {
             content
+                // Keep room inside the scroll viewport for the card controls
+                // that extend past the right edge of the grid.
+                .padding(12)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.height.rounded(.up) }) { height in
                     if height > 0 { contentHeight = height }

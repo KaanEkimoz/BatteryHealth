@@ -58,6 +58,8 @@
 "Limit %@ armed" = "Límite de %@ activo";
 "Login item: %@" = "Ítem de inicio: %@";
 "MagSafe LED Shows Limit" = "El LED de MagSafe indica el límite";
+"Make Card Larger" = "Agrandar tarjeta";
+"Make Card Smaller" = "Reducir tarjeta";
 "Move Earlier" = "Mover antes";
 "Move Later" = "Mover después";
 "No battery" = "Sin batería";
