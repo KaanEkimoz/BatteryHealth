@@ -1,16 +1,20 @@
 import Foundation
 
 public enum BatteryHealthIDs {
-    public static let daemonLabel = "com.kaanusta.batteryhealth.daemon"
+    public static let daemonLabel = "com.kaanusta.batteryhealth.service"
+    /// Label up to 1.5. macOS filed it under the developer's name in Login Items
+    /// and keeps that record for good, so the service moved to a new label.
+    public static let legacyDaemonLabel = "com.kaanusta.batteryhealth.daemon"
+    public static let legacyPlistPath = "/Library/LaunchDaemons/com.kaanusta.batteryhealth.daemon.plist"
     public static let machService = "com.kaanusta.batteryhealth.daemon.xpc"
     public static let daemonPath = "/Library/PrivilegedHelperTools/com.kaanusta.batteryhealth.daemon"
-    public static let plistPath = "/Library/LaunchDaemons/com.kaanusta.batteryhealth.daemon.plist"
+    public static let plistPath = "/Library/LaunchDaemons/com.kaanusta.batteryhealth.service.plist"
     public static let configDir = "/Library/Application Support/BatteryHealth"
     public static let configPath = configDir + "/config.json"
     public static let logPath = "/var/log/batteryhealthd.log"
-    /// Bumped whenever the daemon's behaviour or protocol changes, so the app
+    /// Bumped whenever the daemon's behaviour, protocol or launchd plist changes, so the app
     /// can offer to reinstall it.
-    public static let daemonVersion = 5
+    public static let daemonVersion = 7
 }
 
 public struct ChargeConfig: Codable, Equatable {
